@@ -1,0 +1,16 @@
+# opencode-gateway example configuration
+# Copy to /etc/opencode-gateway/config.toml and fill in values
+
+# Port to listen on (bound to Tailscale interface only)
+listen_port = 8080
+
+# Shared tmux server socket path (must match the socket created by setup-tmux-socket.sh)
+tmux_socket_path = "/run/tmux-shared/opencode.sock"
+
+# Human JWT secret — HS256 HMAC key, minimum 32 bytes, randomly generated
+# Generate: openssl rand -hex 32
+human_jwt_secret = "CHANGE_ME_REPLACE_WITH_32_BYTE_RANDOM_HEX_STRING"
+
+# openclaw service token — long static bearer token, randomly generated
+# Generate: openssl rand -hex 32
+openclaw_token = "CHANGE_ME_REPLACE_WITH_OPENCLAW_STATIC_TOKEN"

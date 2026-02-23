@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-23
-**Session:** Initial roadmap creation
+**Session:** Completed 01-03-PLAN.md (auth middleware)
 
 ---
 
@@ -18,8 +18,8 @@
 ## Current Position
 
 **Phase:** 1 — Foundation
-**Plan:** Not started
-**Status:** Roadmap created, ready to plan Phase 1
+**Plan:** 3 of 3 complete (01-03 done; 01-01 and 01-02 pending)
+**Status:** Auth middleware complete; daemon skeleton (01-02) still needed
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
@@ -46,11 +46,10 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 0 |
+| Requirements complete | 2 (AUTH-01, AUTH-02) |
 | Phases complete | 0 / 6 |
-| Plans complete | 0 / ? |
-
----
+| Plans complete | 1 / 3 (Phase 1) |
+| Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 
 ## Accumulated Context
 
@@ -66,6 +65,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | `coder/websocket` over `gorilla/websocket` | Explicit concurrent write safety; modern API | Selected |
 | Direct `/dev/pts/N` PTY reading (not pipe-pane/capture-pane) | capture-pane mangles ANSI sequences; pipe-pane is not a live stream | Selected (pending tmux version validation) |
 | `Principal{Kind, Permissions}` type in auth middleware from day 1 | Retrofitting permission scoping is a known pitfall; must be designed first | Selected |
+| OpenclawPermissions excludes PermSendInput | openclaw cannot send keystrokes to sessions — deliberate security boundary | Implemented |
+| RequireAuth checks static token before JWT; parser created once in closure | Performance optimization for openclaw hot path; avoids per-request parser construction | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

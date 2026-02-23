@@ -27,8 +27,8 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: Human user authenticates via JWT bearer token with full access (create, list, attach, stop, send input)
-- [ ] **AUTH-02**: openclaw authenticates via scoped service token (create, list, attach/read — cannot send keystrokes)
+- [x] **AUTH-01**: Human user authenticates via JWT bearer token with full access (create, list, attach, stop, send input)
+- [x] **AUTH-02**: openclaw authenticates via scoped service token (create, list, attach/read — cannot send keystrokes)
 - [ ] **AUTH-03**: Tokens are configured in a static config file loaded at daemon startup
 
 ### Infrastructure & Cross-User Access
@@ -75,8 +75,8 @@
 |-------------|-------|--------|
 | INFR-01 | Phase 1 | Pending |
 | INFR-03 | Phase 1 | Pending |
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Pending |
 | SESS-01 | Phase 2 | Pending |
 | SESS-02 | Phase 2 | Pending |

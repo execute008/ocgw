@@ -29,13 +29,13 @@
 
 - [x] **AUTH-01**: Human user authenticates via JWT bearer token with full access (create, list, attach, stop, send input)
 - [x] **AUTH-02**: openclaw authenticates via scoped service token (create, list, attach/read — cannot send keystrokes)
-- [ ] **AUTH-03**: Tokens are configured in a static config file loaded at daemon startup
+- [x] **AUTH-03**: Tokens are configured in a static config file loaded at daemon startup
 
 ### Infrastructure & Cross-User Access
 
 - [ ] **INFR-01**: Shared tmux server socket at `/run/tmux-shared/opencode.sock` with group-based permissions allowing both exe008 and openclaw container user access
 - [ ] **INFR-02**: openclaw can use the gateway REST/WebSocket API from its container user context to create, list, and read session output
-- [ ] **INFR-03**: Gateway binds to Tailscale network interface only (not 0.0.0.0)
+- [x] **INFR-03**: Gateway binds to Tailscale network interface only (not 0.0.0.0)
 
 ### Flutter Mobile App
 
@@ -74,10 +74,10 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INFR-01 | Phase 1 | Pending |
-| INFR-03 | Phase 1 | Pending |
+| INFR-03 | Phase 1 | Complete |
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
-| AUTH-03 | Phase 1 | Pending |
+| AUTH-03 | Phase 1 | Complete |
 | SESS-01 | Phase 2 | Pending |
 | SESS-02 | Phase 2 | Pending |
 | SESS-03 | Phase 2 + Phase 3 | Pending |

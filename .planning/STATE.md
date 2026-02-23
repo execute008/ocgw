@@ -1,7 +1,7 @@
 # Project State: ocgw
 
-**Last updated:** 2026-02-23
-**Session:** Completed 01-03-PLAN.md (auth middleware)
+**Last updated:** 2026-02-24
+**Session:** Completed 01-02-PLAN.md (daemon skeleton)
 
 ---
 
@@ -18,8 +18,8 @@
 ## Current Position
 
 **Phase:** 1 — Foundation
-**Plan:** 3 of 3 complete (01-03 done; 01-01 and 01-02 pending)
-**Status:** Auth middleware complete; daemon skeleton (01-02) still needed
+**Plan:** 2 of 3 complete (01-02 done; 01-01 still pending)
+**Status:** Daemon skeleton (01-02) complete; auth middleware (01-03) previously completed; 01-01 (tmux socket) still needed
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
@@ -46,10 +46,11 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 2 (AUTH-01, AUTH-02) |
+| Requirements complete | 4 (AUTH-01, AUTH-02, AUTH-03, INFR-03) |
 | Phases complete | 0 / 6 |
-| Plans complete | 1 / 3 (Phase 1) |
+| Plans complete | 2 / 3 (Phase 1) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
+| Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 
 ## Accumulated Context
 
@@ -67,6 +68,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | `Principal{Kind, Permissions}` type in auth middleware from day 1 | Retrofitting permission scoping is a known pitfall; must be designed first | Selected |
 | OpenclawPermissions excludes PermSendInput | openclaw cannot send keystrokes to sessions — deliberate security boundary | Implemented |
 | RequireAuth checks static token before JWT; parser created once in closure | Performance optimization for openclaw hot path; avoids per-request parser construction | Implemented |
+| Go 1.25.5 minimum (tailscale@v1.94.2 constraint) | tailscale.com@v1.94.2 requires go >= 1.25.5; chi's 1.22 minimum was not the binding constraint | Implemented |
+| local.Client{}.Status(ctx) for Tailscale IP discovery | Zero-value Client is valid; no additional setup required per pkg.go.dev docs | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

@@ -1,0 +1,112 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"syscall"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"tailscale.com/client/local"
+
+	"github.com/execute008/ocgw/internal/config"
+)
+
+func main() {
+	configPath := flag.String("config", "/etc/ocgw/config.toml", "Path to TOML config file")
+	flag.Parse()
+
+	cfg, err := config.LoadFile(*configPath)
+	if err != nil {
+		slog.Error("failed to load config", "path", *configPath, "error", err)
+		os.Exit(1)
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	tsIP, err := discoverTailscaleIP(ctx)
+	if err != nil {
+		slog.Error("Tailscale not available", "error", err)
+		os.Exit(1)
+	}
+
+	addr := net.JoinHostPort(tsIP, strconv.Itoa(cfg.ListenPort))
+	slog.Info("starting ocgw", "addr", addr)
+
+	r := chi.NewRouter()
+	r.Use(middleware.Logger)
+	r.Use(middleware.Recoverer)
+
+	// Public health check — no authentication required.
+	r.Get("/healthz", healthzHandler)
+
+	// Protected route group — Phase 2+ routes are registered here.
+	r.Group(func(r chi.Router) {
+		// Phase 2: auth middleware + session routes wired here.
+	})
+
+	srv := &http.Server{
+		Addr:    addr,
+		Handler: r,
+	}
+
+	// Start server in background goroutine.
+	serverErr := make(chan error, 1)
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			serverErr <- err
+		}
+	}()
+
+	// Wait for shutdown signal or server error.
+	select {
+	case <-ctx.Done():
+		slog.Info("shutdown signal received, stopping server")
+	case err := <-serverErr:
+		slog.Error("server error", "error", err)
+		os.Exit(1)
+	}
+
+	// Graceful shutdown: allow in-flight requests to complete.
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		slog.Error("graceful shutdown failed", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("server stopped")
+}
+
+// discoverTailscaleIP queries the local Tailscale daemon for its IPv4 address.
+// Returns an error if Tailscale is not running or no IPv4 address is assigned.
+func discoverTailscaleIP(ctx context.Context) (string, error) {
+	var lc local.Client
+	st, err := lc.Status(ctx)
+	if err != nil {
+		return "", fmt.Errorf("querying Tailscale status: %w", err)
+	}
+	if st.BackendState != "Running" {
+		return "", fmt.Errorf("Tailscale is not running (state: %s)", st.BackendState)
+	}
+	for _, ip := range st.TailscaleIPs {
+		if ip.Is4() {
+			return ip.String(), nil
+		}
+	}
+	return "", fmt.Errorf("no Tailscale IPv4 address found")
+}
+
+// healthzHandler returns HTTP 200 with body "ok" for health checks.
+func healthzHandler(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("ok")) //nolint:errcheck
+}

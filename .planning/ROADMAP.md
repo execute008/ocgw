@@ -21,7 +21,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/3 | Planned | - |
 | 2. Session REST API | 0/? | Not started | - |
 | 3. PTY Streaming | 0/? | Not started | - |
 | 4. Events & Notifications | 0/? | Not started | - |
@@ -42,7 +42,12 @@
   3. A request with a valid human JWT token is accepted; a request with a valid openclaw service token is accepted; a request with no token returns HTTP 401
   4. A request using an openclaw token to a human-only endpoint returns HTTP 403
   5. Daemon startup config (token values, socket path, interface) is loaded from a static config file with no hardcoded values
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Shared tmux socket setup and cross-user validation (INFR-01)
+- [ ] 01-02-PLAN.md — Daemon skeleton: Go module, config, Tailscale binding, /healthz (INFR-03, AUTH-03)
+- [ ] 01-03-PLAN.md — Auth middleware: Principal type, JWT validation, RequirePermission guard (AUTH-01, AUTH-02)
 
 ### Phase 2: Session REST API
 **Goal**: Clients can create, list, inspect, and stop opencode sessions via a REST API, with sessions persisting in tmux when no client is connected.

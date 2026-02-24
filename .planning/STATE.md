@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 04-03-PLAN.md (Phase 4 test coverage + INFR-02 verification)
+**Session:** Completed quick/1-PLAN.md (ocgwctl CLI client — Tailscale peer discovery, session mgmt, terminal attach)
 
 ---
 
@@ -63,6 +63,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase 04-01 duration | 2 min (2 tasks, 6 files) |
 | Phase 04-02 duration | 3 min (2 tasks, 7 files) |
 | Phase 04-03 duration | 5 min (2 tasks, 6 files) |
+| Quick-1 duration | 3 min (2 tasks, 6 files) |
 
 ## Accumulated Context
 
@@ -111,6 +112,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Pre-subscribe to bus before analyzer transitions | Avoids test timing race between event publish and subscriber registration | Implemented |
 | Test isUnregistered via string-matching only | No Firebase credentials needed for FCM error classification tests | Implemented |
 | INFR-02 verified via dedicated test cases | openclaw access tested for all endpoint types: REST, WS stream, WS events, input rejection | Validated |
+| Manual os.Args parsing for ocgwctl CLI | Only 5 subcommands; no external CLI framework needed | Implemented |
+| golang.org/x/term for raw terminal in ocgwctl | POSIX-only acceptable for this project; enables raw mode + SIGWINCH | Implemented |
+| context.Background() for WS Dial in ocgwctl | Signal context cancels too early; WS connection must outlive signal handling | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

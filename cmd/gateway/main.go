@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"sync"
 	"syscall"
 	"time"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/execute008/ocgw/internal/auth"
 	"github.com/execute008/ocgw/internal/config"
 	"github.com/execute008/ocgw/internal/handler"
+	"github.com/execute008/ocgw/internal/pty"
 	"github.com/execute008/ocgw/internal/session"
 )
 
@@ -73,6 +75,9 @@ func main() {
 	}
 	sessionHandler := handler.NewSessionHandler(registry, executor, cfg.MaxSessions, detectStatus)
 
+	sm := &streamerManager{streamers: make(map[string]*pty.Streamer)}
+	streamHandler := handler.NewStreamHandler(registry, executor, sm)
+
 	addr := net.JoinHostPort(tsIP, strconv.Itoa(cfg.ListenPort))
 	slog.Info("starting ocgw", "addr", addr, "sessions_rediscovered", len(existingIDs))
 
@@ -109,6 +114,11 @@ func main() {
 		r.With(auth.RequirePermission(auth.PermListSessions)).Get("/sessions", sessionHandler.List)
 		r.With(auth.RequirePermission(auth.PermListSessions)).Get("/sessions/{id}", sessionHandler.Get)
 		r.With(auth.RequirePermission(auth.PermStopSession)).Delete("/sessions/{id}", sessionHandler.Delete)
+
+		// WebSocket PTY streaming route.
+		// PermAttachSession allows both human and openclaw to connect.
+		// PermSendInput is checked inside the handler for input messages only.
+		r.With(auth.RequirePermission(auth.PermAttachSession)).Get("/sessions/{id}/stream", streamHandler.HandleStream)
 	})
 
 	srv := &http.Server{
@@ -133,6 +143,14 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Stop all PTY streamers before shutting down the HTTP server.
+	sm.mu.Lock()
+	for id, s := range sm.streamers {
+		s.Stop()
+		slog.Info("stopped PTY streamer", "session", id)
+	}
+	sm.mu.Unlock()
+
 	// Graceful shutdown: allow in-flight requests to complete.
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -141,6 +159,50 @@ func main() {
 		os.Exit(1)
 	}
 	slog.Info("server stopped")
+}
+
+// streamerManager manages per-session PTY streamers. It implements
+// handler.PTYStreamerManager, lazily creating streamers on first connection.
+type streamerManager struct {
+	mu        sync.Mutex
+	streamers map[string]*pty.Streamer
+}
+
+// GetOrStartStreamer returns an existing PTY streamer for the session, or
+// creates and starts a new one reading from ptsPath. The returned
+// streamerSession satisfies handler.PTYSubscription.
+func (sm *streamerManager) GetOrStartStreamer(_ context.Context, sessionID, ptsPath string) (handler.PTYSubscription, error) {
+	sm.mu.Lock()
+	defer sm.mu.Unlock()
+
+	if s, ok := sm.streamers[sessionID]; ok && s.IsRunning() {
+		return &streamerSession{s: s}, nil
+	}
+
+	s := pty.NewStreamer(sessionID)
+	if err := s.Start(ptsPath); err != nil {
+		return nil, fmt.Errorf("start PTY streamer for %s: %w", sessionID, err)
+	}
+	sm.streamers[sessionID] = s
+	slog.Info("started PTY streamer", "session", sessionID, "pts", ptsPath)
+	return &streamerSession{s: s}, nil
+}
+
+// streamerSession wraps a *pty.Streamer to satisfy handler.PTYSubscription.
+// It bridges the Streamer's Subscribe(*Subscriber) API to the handler's
+// Subscribe(id, closeSlow) <-chan []byte API.
+type streamerSession struct {
+	s *pty.Streamer
+}
+
+func (ss *streamerSession) Subscribe(id string, closeSlow func()) <-chan []byte {
+	sub := pty.NewSubscriber(id, closeSlow)
+	ss.s.Subscribe(sub)
+	return sub.C()
+}
+
+func (ss *streamerSession) Unsubscribe(id string) {
+	ss.s.Unsubscribe(id)
 }
 
 // discoverTailscaleIP queries the local Tailscale daemon for its IPv4 address.

@@ -20,6 +20,7 @@ import (
 
 	"github.com/execute008/ocgw/internal/auth"
 	"github.com/execute008/ocgw/internal/config"
+	"github.com/execute008/ocgw/internal/events"
 	"github.com/execute008/ocgw/internal/handler"
 	"github.com/execute008/ocgw/internal/pty"
 	"github.com/execute008/ocgw/internal/session"
@@ -78,6 +79,12 @@ func main() {
 	sm := &streamerManager{streamers: make(map[string]*pty.Streamer)}
 	streamHandler := handler.NewStreamHandler(registry, executor, sm)
 
+	// --- Event system: bus, analyzer, handler ---
+	eventBus := events.NewBus()
+	analyzer := events.NewAnalyzer(registry, detectStatus, eventBus, 1*time.Second)
+	analyzer.Start(ctx)
+	eventHandler := handler.NewEventHandler(registry, eventBus)
+
 	addr := net.JoinHostPort(tsIP, strconv.Itoa(cfg.ListenPort))
 	slog.Info("starting ocgw", "addr", addr, "sessions_rediscovered", len(existingIDs))
 
@@ -119,6 +126,10 @@ func main() {
 		// PermAttachSession allows both human and openclaw to connect.
 		// PermSendInput is checked inside the handler for input messages only.
 		r.With(auth.RequirePermission(auth.PermAttachSession)).Get("/sessions/{id}/stream", streamHandler.HandleStream)
+
+		// WebSocket event stream route.
+		// PermAttachSession allows both human and openclaw to receive events (read-only).
+		r.With(auth.RequirePermission(auth.PermAttachSession)).Get("/sessions/{id}/events", eventHandler.HandleEventStream)
 	})
 
 	srv := &http.Server{
@@ -142,6 +153,10 @@ func main() {
 		slog.Error("server error", "error", err)
 		os.Exit(1)
 	}
+
+	// Stop event analyzer before closing the bus (analyzer publishes to bus).
+	analyzer.Stop()
+	eventBus.Close()
 
 	// Stop all PTY streamers before shutting down the HTTP server.
 	sm.mu.Lock()

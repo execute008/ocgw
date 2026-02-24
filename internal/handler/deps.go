@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 
+	"github.com/execute008/ocgw/internal/events"
 	"github.com/execute008/ocgw/internal/session"
 )
 
@@ -37,5 +38,13 @@ type PTYStreamerManager interface {
 // the subscriber cannot keep up.
 type PTYSubscription interface {
 	Subscribe(id string, closeSlow func()) <-chan []byte
+	Unsubscribe(id string)
+}
+
+// EventSubscriber abstracts the event bus for the handler package.
+// Subscribe returns a channel delivering session events; Unsubscribe
+// removes the subscriber and closes the channel.
+type EventSubscriber interface {
+	Subscribe(id string) <-chan events.SessionEvent
 	Unsubscribe(id string)
 }

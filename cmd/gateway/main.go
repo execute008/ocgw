@@ -22,6 +22,7 @@ import (
 	"github.com/execute008/ocgw/internal/config"
 	"github.com/execute008/ocgw/internal/events"
 	"github.com/execute008/ocgw/internal/handler"
+	"github.com/execute008/ocgw/internal/notify"
 	"github.com/execute008/ocgw/internal/pty"
 	"github.com/execute008/ocgw/internal/session"
 )
@@ -85,6 +86,44 @@ func main() {
 	analyzer.Start(ctx)
 	eventHandler := handler.NewEventHandler(registry, eventBus)
 
+	// --- FCM push notifications ---
+	tokenStore := notify.NewTokenStore()
+	notifier, err := notify.NewNotifier(ctx, cfg.FCMCredentialFile, tokenStore)
+	if err != nil {
+		slog.Error("failed to initialise FCM notifier", "error", err)
+		os.Exit(1)
+	}
+
+	// Notification dispatcher goroutine: subscribes to event bus and sends
+	// FCM push notifications only when no WebSocket client is watching.
+	notifyCh := eventBus.Subscribe("fcm-notifier")
+	go func() {
+		for {
+			select {
+			case evt, ok := <-notifyCh:
+				if !ok {
+					return // channel closed (bus shutdown)
+				}
+				// Only send push for actionable events.
+				switch evt.Event {
+				case events.EventSessionNeedsInput, events.EventSessionCompleted, events.EventSessionExited:
+				default:
+					continue
+				}
+				// Skip if a WebSocket client is connected to this session.
+				if sm.HasConnectedClients(evt.SessionID) {
+					slog.Debug("skipping FCM notification (WS client connected)", "session", evt.SessionID, "event", evt.Event)
+					continue
+				}
+				notifier.Send(ctx, evt)
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	tokenHandler := handler.NewTokenHandler(tokenStore)
+
 	addr := net.JoinHostPort(tsIP, strconv.Itoa(cfg.ListenPort))
 	slog.Info("starting ocgw", "addr", addr, "sessions_rediscovered", len(existingIDs))
 
@@ -130,6 +169,10 @@ func main() {
 		// WebSocket event stream route.
 		// PermAttachSession allows both human and openclaw to receive events (read-only).
 		r.With(auth.RequirePermission(auth.PermAttachSession)).Get("/sessions/{id}/events", eventHandler.HandleEventStream)
+
+		// FCM device token registration route.
+		// Any authenticated principal that can create sessions can register for push notifications.
+		r.With(auth.RequirePermission(auth.PermCreateSession)).Post("/device-tokens", tokenHandler.RegisterToken)
 	})
 
 	srv := &http.Server{
@@ -156,6 +199,7 @@ func main() {
 
 	// Stop event analyzer before closing the bus (analyzer publishes to bus).
 	analyzer.Stop()
+	eventBus.Unsubscribe("fcm-notifier")
 	eventBus.Close()
 
 	// Stop all PTY streamers before shutting down the HTTP server.
@@ -201,6 +245,19 @@ func (sm *streamerManager) GetOrStartStreamer(_ context.Context, sessionID, ptsP
 	sm.streamers[sessionID] = s
 	slog.Info("started PTY streamer", "session", sessionID, "pts", ptsPath)
 	return &streamerSession{s: s}, nil
+}
+
+// HasConnectedClients returns true if any WebSocket client is subscribed to
+// the PTY streamer for the given session. Used by the FCM notification
+// dispatcher to suppress push notifications when a client is already watching.
+func (sm *streamerManager) HasConnectedClients(sessionID string) bool {
+	sm.mu.Lock()
+	defer sm.mu.Unlock()
+	s, ok := sm.streamers[sessionID]
+	if !ok {
+		return false
+	}
+	return s.SubscriberCount() > 0
 }
 
 // streamerSession wraps a *pty.Streamer to satisfy handler.PTYSubscription.

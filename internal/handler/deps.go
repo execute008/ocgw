@@ -48,3 +48,11 @@ type EventSubscriber interface {
 	Subscribe(id string) <-chan events.SessionEvent
 	Unsubscribe(id string)
 }
+
+// TokenManager abstracts the FCM token store for the handler package.
+// Defined here (consumer-side) so the handler can be tested without importing
+// the notify package directly.
+type TokenManager interface {
+	SetToken(principalID string, token string)
+	GetToken(principalID string) (string, bool)
+}

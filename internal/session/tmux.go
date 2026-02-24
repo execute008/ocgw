@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -144,4 +145,44 @@ func (e *Executor) CapturePaneOutput(ctx context.Context, id string) (string, er
 // a session. Used primarily for querying pane variables like #{pane_dead}.
 func (e *Executor) DisplayMessage(ctx context.Context, id, format string) (string, error) {
 	return e.run(ctx, "display-message", "-t", id, "-p", format)
+}
+
+// GetPaneTTY returns the PTY device path (e.g., /dev/pts/6) for a session's
+// pane. It wraps DisplayMessage with #{pane_tty} and validates that the
+// result looks like a valid PTY path.
+func (e *Executor) GetPaneTTY(ctx context.Context, id string) (string, error) {
+	tty, err := e.DisplayMessage(ctx, id, "#{pane_tty}")
+	if err != nil {
+		return "", fmt.Errorf("get pane tty: %w", err)
+	}
+	if !strings.HasPrefix(tty, "/dev/pts/") {
+		return "", fmt.Errorf("unexpected pane tty path: %q (expected /dev/pts/... prefix)", tty)
+	}
+	return tty, nil
+}
+
+// SendKeys sends literal keystrokes to a session's pane via tmux send-keys.
+// The -l flag is CRITICAL — it sends keys as literal characters, not tmux
+// key names. The -- prevents data starting with "-" from being interpreted
+// as flags.
+func (e *Executor) SendKeys(ctx context.Context, id string, keys string) error {
+	_, err := e.run(ctx, "send-keys", "-l", "-t", id, "--", keys)
+	if err != nil {
+		return fmt.Errorf("send-keys: %w", err)
+	}
+	return nil
+}
+
+// ResizePane sets the absolute dimensions of a session's pane.
+// cols and rows must both be positive; invalid dimensions return an error
+// without calling tmux.
+func (e *Executor) ResizePane(ctx context.Context, id string, cols, rows int) error {
+	if cols <= 0 || rows <= 0 {
+		return fmt.Errorf("invalid pane dimensions: cols=%d, rows=%d (both must be > 0)", cols, rows)
+	}
+	_, err := e.run(ctx, "resize-pane", "-t", id, "-x", strconv.Itoa(cols), "-y", strconv.Itoa(rows))
+	if err != nil {
+		return fmt.Errorf("resize-pane: %w", err)
+	}
+	return nil
 }

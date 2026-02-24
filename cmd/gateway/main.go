@@ -68,7 +68,10 @@ func main() {
 		slog.Info("rediscovered session", "id", name)
 	}
 
-	sessionHandler := handler.NewSessionHandler(registry, executor, cfg.MaxSessions)
+	detectStatus := func(ctx context.Context, sessionID string) session.Status {
+		return session.DetectStatus(ctx, executor, sessionID)
+	}
+	sessionHandler := handler.NewSessionHandler(registry, executor, cfg.MaxSessions, detectStatus)
 
 	addr := net.JoinHostPort(tsIP, strconv.Itoa(cfg.ListenPort))
 	slog.Info("starting ocgw", "addr", addr, "sessions_rediscovered", len(existingIDs))

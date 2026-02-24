@@ -14,17 +14,19 @@ import (
 
 // SessionHandler handles HTTP requests for session CRUD operations.
 type SessionHandler struct {
-	registry    *session.Registry
-	executor    *session.Executor
-	maxSessions int
+	registry     *session.Registry
+	executor     TmuxOperator
+	maxSessions  int
+	detectStatus StatusDetector
 }
 
 // NewSessionHandler creates a new SessionHandler.
-func NewSessionHandler(registry *session.Registry, executor *session.Executor, maxSessions int) *SessionHandler {
+func NewSessionHandler(registry *session.Registry, executor TmuxOperator, maxSessions int, detectStatus StatusDetector) *SessionHandler {
 	return &SessionHandler{
-		registry:    registry,
-		executor:    executor,
-		maxSessions: maxSessions,
+		registry:     registry,
+		executor:     executor,
+		maxSessions:  maxSessions,
+		detectStatus: detectStatus,
 	}
 }
 
@@ -121,7 +123,7 @@ func (h *SessionHandler) List(w http.ResponseWriter, r *http.Request) {
 	sessions := h.registry.List()
 	result := make([]session.SessionWithStatus, 0, len(sessions))
 	for _, sess := range sessions {
-		status := session.DetectStatus(r.Context(), h.executor, sess.ID)
+		status := h.detectStatus(r.Context(), sess.ID)
 		result = append(result, session.SessionWithStatus{
 			Session: *sess,
 			Status:  status,
@@ -139,7 +141,7 @@ func (h *SessionHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	status := session.DetectStatus(r.Context(), h.executor, sess.ID)
+	status := h.detectStatus(r.Context(), sess.ID)
 	writeJSON(w, http.StatusOK, session.SessionWithStatus{
 		Session: *sess,
 		Status:  status,

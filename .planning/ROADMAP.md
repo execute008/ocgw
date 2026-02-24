@@ -22,7 +22,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/3 | Planned | - |
-| 2. Session REST API | 0/? | Not started | - |
+| 2. Session REST API | 0/2 | Planned | - |
 | 3. PTY Streaming | 0/? | Not started | - |
 | 4. Events & Notifications | 0/? | Not started | - |
 | 5. Flutter Mobile Client | 0/? | Not started | - |
@@ -59,7 +59,11 @@ Plans:
   3. `DELETE /sessions/{id}` kills the session and it no longer appears as running
   4. After a client disconnects from a session with persistence enabled, the tmux session continues running (verifiable via `tmux ls`)
   5. Child processes are fully reaped after session stop — no zombie processes accumulate across 10 create/destroy cycles
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Session domain package: types, registry, tmux executor, status detection (SESS-01, SESS-02, SESS-05)
+- [ ] 02-02-PLAN.md — REST handlers + gateway wiring: Create/List/Get/Delete endpoints, startup lifecycle (SESS-01, SESS-02, SESS-03, SESS-04, SESS-05)
 
 ### Phase 3: PTY Streaming
 **Goal**: Clients receive live terminal output as binary WebSocket frames and can send keystrokes; terminal window size is kept in sync with the Flutter viewport.

@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 03-02-PLAN.md (WebSocket stream handler)
+**Session:** Completed 03-03-PLAN.md (PTY streaming tests)
 
 ---
 
@@ -18,12 +18,12 @@
 ## Current Position
 
 **Phase:** 3 — PTY Streaming
-**Plan:** 2 of 3 complete (03-01, 03-02 done)
-**Status:** In progress
+**Plan:** 3 of 3 complete (03-01, 03-02, 03-03 done)
+**Status:** Complete
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
-           ██████████  ██████████  ██████░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
+           ██████████  ██████████  ██████████  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
 ```
 
 ---
@@ -34,7 +34,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 |-------|------|--------|
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
 | 2. Session REST API | Full session lifecycle CRUD with persistence + tests | **Complete** (2026-02-24) |
-| 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | **In Progress** (2/3 plans) |
+| 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | **Complete** (2026-02-24) |
 | 4. Events & Notifications | Structured events, FCM push, openclaw API access | Not started |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
 | 6. Integration & Hardening | Race-clean, zombie-free, permission-verified, Tailscale-isolated | Not started |
@@ -47,8 +47,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 |--------|-------|
 | Requirements total | 22 |
 | Requirements complete | 13 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, TERM-01, TERM-02, TERM-03) |
-| Phases complete | 2 / 6 |
-| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 2 / 3 (Phase 3) |
+| Phases complete | 3 / 6 |
+| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 3 / 3 (Phase 3) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
@@ -59,6 +59,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase 02-05 duration | 3 min (2 tasks, 4 files) |
 | Phase 03-01 duration | 2 min (2 tasks, 3 files) |
 | Phase 03-02 duration | 2 min (2 tasks, 3 files) |
+| Phase 03-03 duration | 5 min (2 tasks, 4 files) |
 
 ## Accumulated Context
 
@@ -95,6 +96,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | PTYSubscription interface in handler pkg | Abstracts pty.Subscriber creation so handler never imports pty package directly | Implemented |
 | PermAttachSession for WS upgrade, PermSendInput for input only | Both human and openclaw can connect; only human can send keystrokes | Implemented |
 | context.Background() after WebSocket Accept | r.Context() is tied to HTTP request lifecycle; WebSocket outlives it (Pitfall 4) | Implemented |
+| Thread-safe mock types for WebSocket tests | Handler runs in httptest server goroutine; test goroutine reads mock state → mutex required | Implemented |
+| Pipe-based PTY simulation via /proc/self/fd | os.Pipe gives anonymous fd; /proc/self/fd/<N> provides named path for Start() | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

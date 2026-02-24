@@ -19,6 +19,8 @@ import (
 
 	"github.com/execute008/ocgw/internal/auth"
 	"github.com/execute008/ocgw/internal/config"
+	"github.com/execute008/ocgw/internal/handler"
+	"github.com/execute008/ocgw/internal/session"
 )
 
 func main() {
@@ -40,8 +42,36 @@ func main() {
 		os.Exit(1)
 	}
 
+	// --- Startup lifecycle: executor, socket permissions, registry, rediscovery ---
+
+	executor := session.NewExecutor(cfg.SocketPath)
+
+	// Ensure socket permissions (tmux 3.6a resets to 0600 on every server start).
+	// Log warning but continue if socket doesn't exist yet.
+	if err := executor.EnsureSocketPermissions(); err != nil {
+		slog.Warn("failed to chmod tmux socket (may not exist yet)", "path", cfg.SocketPath, "error", err)
+	}
+
+	registry := session.NewRegistry()
+
+	// Rediscover existing tmux sessions (survives gateway restarts).
+	existingIDs, err := executor.ListSessions(ctx)
+	if err != nil {
+		slog.Warn("failed to list tmux sessions for rediscovery", "error", err)
+	}
+	for _, name := range existingIDs {
+		sess := &session.Session{
+			ID:   name,
+			Name: name,
+		}
+		registry.Add(sess)
+		slog.Info("rediscovered session", "id", name)
+	}
+
+	sessionHandler := handler.NewSessionHandler(registry, executor, cfg.MaxSessions)
+
 	addr := net.JoinHostPort(tsIP, strconv.Itoa(cfg.ListenPort))
-	slog.Info("starting ocgw", "addr", addr)
+	slog.Info("starting ocgw", "addr", addr, "sessions_rediscovered", len(existingIDs))
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
@@ -71,7 +101,11 @@ func main() {
 			w.Write([]byte("human authenticated")) //nolint:errcheck
 		})
 
-		// Phase 2: session REST routes registered here.
+		// Session lifecycle routes.
+		r.With(auth.RequirePermission(auth.PermCreateSession)).Post("/sessions", sessionHandler.Create)
+		r.With(auth.RequirePermission(auth.PermListSessions)).Get("/sessions", sessionHandler.List)
+		r.With(auth.RequirePermission(auth.PermListSessions)).Get("/sessions/{id}", sessionHandler.Get)
+		r.With(auth.RequirePermission(auth.PermStopSession)).Delete("/sessions/{id}", sessionHandler.Delete)
 	})
 
 	srv := &http.Server{

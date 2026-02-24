@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"syscall"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/golang-jwt/jwt/v5"
 	"tailscale.com/client/local"
 
 	"github.com/execute008/ocgw/internal/auth"
@@ -27,11 +29,21 @@ import (
 	"github.com/execute008/ocgw/internal/session"
 )
 
+const defaultConfigPath = "/etc/ocgw/config.toml"
+
 func main() {
-	configPath := flag.String("config", "/etc/ocgw/config.toml", "Path to TOML config file")
+	// Subcommand routing: check first non-flag argument before flag.Parse().
+	// "token" subcommand generates a new human JWT and exits.
+	// No subcommand (or "serve") starts the daemon.
+	if len(os.Args) > 1 && os.Args[1] == "token" {
+		cmdToken(os.Args[2:])
+		return
+	}
+
+	configPath := flag.String("config", defaultConfigPath, "Path to TOML config file")
 	flag.Parse()
 
-	cfg, err := config.LoadFile(*configPath)
+	cfg, err := loadOrBootstrap(*configPath)
 	if err != nil {
 		slog.Error("failed to load config", "path", *configPath, "error", err)
 		os.Exit(1)
@@ -49,11 +61,37 @@ func main() {
 	// --- Startup lifecycle: executor, socket permissions, registry, rediscovery ---
 
 	executor := session.NewExecutor(cfg.SocketPath)
+	executor.SetAccessUsers(cfg.TmuxAccessUsers)
 
 	// Ensure socket permissions (tmux 3.6a resets to 0600 on every server start).
-	// Log warning but continue if socket doesn't exist yet.
+	// If the socket doesn't exist yet, log a warning and continue (tmux server
+	// may start later). If it exists but chmod fails (e.g., owned by different
+	// user), this is fatal — the gateway cannot create or manage sessions.
 	if err := executor.EnsureSocketPermissions(); err != nil {
-		slog.Warn("failed to chmod tmux socket (may not exist yet)", "path", cfg.SocketPath, "error", err)
+		if os.IsNotExist(err) {
+			slog.Warn("tmux socket not found (server may not be running yet)", "path", cfg.SocketPath)
+		} else {
+			slog.Error("tmux socket exists but is inaccessible — fix permissions before starting gateway", "path", cfg.SocketPath, "error", err)
+			os.Exit(1)
+		}
+	}
+
+	// Set tmux prefix to Ctrl+\ so it doesn't conflict with opencode's TUI
+	// (opencode captures Ctrl+B, making the default tmux prefix unusable).
+	if err := executor.ConfigurePrefix(ctx); err != nil {
+		slog.Warn("failed to configure tmux prefix", "error", err)
+	}
+
+	// Grant tmux server-access to configured users. tmux 3.6a maintains an
+	// access list — only the server owner and root can connect by default.
+	// Cross-user access (e.g. openclaw attaching via tmux) requires an
+	// explicit `server-access -a <user>` call. This is idempotent.
+	for _, user := range cfg.TmuxAccessUsers {
+		if err := executor.GrantAccess(ctx, user); err != nil {
+			slog.Warn("failed to grant tmux access", "user", user, "error", err)
+		} else {
+			slog.Info("granted tmux server access", "user", user)
+		}
 	}
 
 	registry := session.NewRegistry()
@@ -75,7 +113,7 @@ func main() {
 	detectStatus := func(ctx context.Context, sessionID string) session.Status {
 		return session.DetectStatus(ctx, executor, sessionID)
 	}
-	sessionHandler := handler.NewSessionHandler(registry, executor, cfg.MaxSessions, detectStatus)
+	sessionHandler := handler.NewSessionHandler(registry, executor, cfg.MaxSessions, detectStatus, cfg.IsWorkdirAllowed)
 
 	sm := &streamerManager{streamers: make(map[string]*pty.Streamer)}
 	streamHandler := handler.NewStreamHandler(registry, executor, sm)
@@ -300,4 +338,88 @@ func discoverTailscaleIP(ctx context.Context) (string, error) {
 func healthzHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("ok")) //nolint:errcheck
+}
+
+// loadOrBootstrap loads the config file, or bootstraps a new one if it doesn't
+// exist. On bootstrap, it also generates and saves the initial human JWT token.
+func loadOrBootstrap(path string) (*config.Config, error) {
+	if _, err := os.Stat(path); err == nil {
+		return config.LoadFile(path)
+	}
+
+	slog.Info("config file not found, bootstrapping", "path", path)
+	cfg, err := config.Bootstrap(path)
+	if err != nil {
+		return nil, fmt.Errorf("bootstrapping config: %w", err)
+	}
+	slog.Info("config bootstrapped", "path", path)
+
+	// Generate and save the initial human JWT.
+	tokenStr, expiry, err := generateHumanJWT(cfg.HumanJWTSecret, 30*24*time.Hour)
+	if err != nil {
+		slog.Warn("failed to generate initial human JWT", "error", err)
+		return cfg, nil // config is valid, JWT generation is best-effort
+	}
+
+	jwtPath := filepath.Join(filepath.Dir(path), "human.jwt")
+	if err := os.WriteFile(jwtPath, []byte(tokenStr), 0600); err != nil {
+		slog.Warn("failed to save human JWT", "path", jwtPath, "error", err)
+	} else {
+		slog.Info("human JWT saved", "path", jwtPath, "expires", expiry.Format(time.RFC3339))
+	}
+
+	fmt.Println(tokenStr)
+	return cfg, nil
+}
+
+// cmdToken handles the "gateway token" subcommand. It loads the config,
+// generates a new 30-day human JWT, prints it to stdout, and saves it
+// alongside the config file.
+func cmdToken(args []string) {
+	fs := flag.NewFlagSet("token", flag.ExitOnError)
+	cfgPath := fs.String("config", defaultConfigPath, "Path to TOML config file")
+	duration := fs.Duration("duration", 30*24*time.Hour, "Token validity duration (e.g. 720h for 30 days)")
+	fs.Parse(args)
+
+	cfg, err := config.LoadFile(*cfgPath)
+	if err != nil {
+		slog.Error("failed to load config", "path", *cfgPath, "error", err)
+		os.Exit(1)
+	}
+
+	tokenStr, expiry, err := generateHumanJWT(cfg.HumanJWTSecret, *duration)
+	if err != nil {
+		slog.Error("failed to generate JWT", "error", err)
+		os.Exit(1)
+	}
+
+	jwtPath := filepath.Join(filepath.Dir(*cfgPath), "human.jwt")
+	if err := os.WriteFile(jwtPath, []byte(tokenStr), 0600); err != nil {
+		slog.Warn("failed to save JWT to file", "path", jwtPath, "error", err)
+	} else {
+		fmt.Fprintf(os.Stderr, "Token saved to %s (expires %s)\n", jwtPath, expiry.Format(time.RFC3339))
+	}
+
+	fmt.Println(tokenStr)
+}
+
+// generateHumanJWT creates an HS256-signed JWT with standard claims.
+// Returns the signed token string and the expiry time.
+func generateHumanJWT(secret string, validity time.Duration) (string, time.Time, error) {
+	now := time.Now()
+	expiry := now.Add(validity)
+
+	claims := jwt.RegisteredClaims{
+		Subject:   "exe008",
+		IssuedAt:  jwt.NewNumericDate(now),
+		ExpiresAt: jwt.NewNumericDate(expiry),
+		Issuer:    "ocgw",
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	tokenStr, err := token.SignedString([]byte(secret))
+	if err != nil {
+		return "", time.Time{}, fmt.Errorf("signing JWT: %w", err)
+	}
+	return tokenStr, expiry, nil
 }

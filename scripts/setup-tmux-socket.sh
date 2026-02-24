@@ -16,6 +16,12 @@
 #   file and create new sockets in the same directory — enabling true
 #   cross-user tmux access without per-user server complexity.
 #
+# WHY chmod AFTER server start:
+#   tmux resets the socket file permissions to 0600 (owner-only) each time
+#   the server starts. The fix is to chmod 660 immediately after the server
+#   starts — the window is negligible since no other process is connecting
+#   at setup time. The tmux 'socket-mode' option does not exist in tmux 3.6a.
+#
 # This script is idempotent: safe to run multiple times. Each step checks
 # current state before making changes.
 
@@ -117,7 +123,15 @@ echo ""
 #   Uses -S with the absolute socket path (not -L).
 # --------------------------------------------------------------------------
 echo "[8/9] Starting tmux server as '$OWNER_USER' (if not already running)..."
-sudo -u "$OWNER_USER" tmux -S "$SOCKET_PATH" new-session -d -s init 2>/dev/null || true
+
+# Check if a tmux server is already running on this socket
+if sudo -u "$OWNER_USER" tmux -S "$SOCKET_PATH" list-sessions &>/dev/null; then
+  echo "      tmux server already running."
+else
+  # Remove any stale socket file before starting fresh
+  rm -f "$SOCKET_PATH"
+  sudo -u "$OWNER_USER" tmux -S "$SOCKET_PATH" new-session -d -s init 2>/dev/null || true
+fi
 
 if [[ -S "$SOCKET_PATH" ]]; then
   echo "      tmux server is running. Socket exists at $SOCKET_PATH"
@@ -128,9 +142,14 @@ fi
 
 # --------------------------------------------------------------------------
 # Step 9: Set socket file permissions (660 = rw-rw----)
-#   Both owner and group can read/write the socket.
-#   Combined with directory setgid + group ocgateway, this allows any
-#   ocgateway member to communicate with the tmux server.
+#   tmux resets the socket to 0600 (owner-only) each time the server starts.
+#   We chmod 660 immediately after starting so group members can connect.
+#   Combined with directory setgid + group ocgateway, any ocgateway member
+#   can communicate with the tmux server.
+#
+#   NOTE: If the tmux server is restarted outside this script (e.g., after
+#   a crash), run: chmod 660 /run/tmux-shared/opencode.sock
+#   The gateway process itself should do this on startup (Phase 2).
 # --------------------------------------------------------------------------
 echo "[9/9] Setting socket file permissions to 660..."
 if [[ -S "$SOCKET_PATH" ]]; then

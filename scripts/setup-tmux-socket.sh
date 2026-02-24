@@ -61,21 +61,21 @@ echo ""
 # --------------------------------------------------------------------------
 # Step 1: Create group ocgateway (idempotent via -f)
 # --------------------------------------------------------------------------
-echo "[1/9] Creating group '$GROUP_NAME' (if not exists)..."
+echo "[1/10] Creating group '$GROUP_NAME' (if not exists)..."
 groupadd -f "$GROUP_NAME"
 echo "      Group '$GROUP_NAME' ready."
 
 # --------------------------------------------------------------------------
 # Step 2: Add exe008 to the group
 # --------------------------------------------------------------------------
-echo "[2/9] Adding '$OWNER_USER' to group '$GROUP_NAME'..."
+echo "[2/10] Adding '$OWNER_USER' to group '$GROUP_NAME'..."
 usermod -aG "$GROUP_NAME" "$OWNER_USER"
 echo "      Done. (Group membership applies on next login/newgrp)"
 
 # --------------------------------------------------------------------------
 # Step 3: Add openclaw user to the group
 # --------------------------------------------------------------------------
-echo "[3/9] Adding '$OPENCLAW_USER' to group '$GROUP_NAME'..."
+echo "[3/10] Adding '$OPENCLAW_USER' to group '$GROUP_NAME'..."
 if ! id "$OPENCLAW_USER" &>/dev/null; then
   echo "      WARNING: User '$OPENCLAW_USER' does not exist on this system."
   echo "      The openclaw container may use a separate user namespace."
@@ -88,14 +88,14 @@ fi
 # --------------------------------------------------------------------------
 # Step 4: Create the socket directory
 # --------------------------------------------------------------------------
-echo "[4/9] Creating socket directory '$SOCKET_DIR'..."
+echo "[4/10] Creating socket directory '$SOCKET_DIR'..."
 mkdir -p "$SOCKET_DIR"
 echo "      Directory ready."
 
 # --------------------------------------------------------------------------
 # Step 5: Set ownership
 # --------------------------------------------------------------------------
-echo "[5/9] Setting ownership to $OWNER_USER:$GROUP_NAME..."
+echo "[5/10] Setting ownership to $OWNER_USER:$GROUP_NAME..."
 chown "$OWNER_USER:$GROUP_NAME" "$SOCKET_DIR"
 echo "      Done."
 
@@ -107,14 +107,14 @@ echo "      Done."
 #   The setgid bit on the directory ensures the socket file created by
 #   tmux inherits the 'ocgateway' group, not the user's primary group.
 # --------------------------------------------------------------------------
-echo "[6/9] Setting permissions to 2770 (setgid drwxrws---)..."
+echo "[6/10] Setting permissions to 2770 (setgid drwxrws---)..."
 chmod 2770 "$SOCKET_DIR"
 echo "      Done."
 
 # --------------------------------------------------------------------------
 # Step 7: Verify directory
 # --------------------------------------------------------------------------
-echo "[7/9] Verifying directory permissions:"
+echo "[7/10] Verifying directory permissions:"
 stat "$SOCKET_DIR"
 echo ""
 
@@ -122,7 +122,7 @@ echo ""
 # Step 8: Start tmux server as exe008 (if not already running)
 #   Uses -S with the absolute socket path (not -L).
 # --------------------------------------------------------------------------
-echo "[8/9] Starting tmux server as '$OWNER_USER' (if not already running)..."
+echo "[8/10] Starting tmux server as '$OWNER_USER' (if not already running)..."
 
 # Check if a tmux server is already running on this socket
 if sudo -u "$OWNER_USER" tmux -S "$SOCKET_PATH" list-sessions &>/dev/null; then
@@ -141,7 +141,28 @@ else
 fi
 
 # --------------------------------------------------------------------------
-# Step 9: Set socket file permissions (660 = rw-rw----)
+# Step 9: Grant tmux server-access to openclaw user
+#   tmux 3.6a has an access list — only the server owner and root can
+#   connect by default, regardless of socket file permissions. Other users
+#   must be explicitly added with `server-access -a <user>`.
+#   This is idempotent: adding a user that already has access is a no-op.
+# --------------------------------------------------------------------------
+echo "[9/10] Granting tmux server-access to '$OPENCLAW_USER'..."
+if [[ -S "$SOCKET_PATH" ]]; then
+  if sudo -u "$OWNER_USER" tmux -S "$SOCKET_PATH" server-access -a "$OPENCLAW_USER" 2>/dev/null; then
+    echo "      Access granted."
+    echo "      Current access list:"
+    sudo -u "$OWNER_USER" tmux -S "$SOCKET_PATH" server-access -l
+  else
+    echo "      WARNING: Failed to grant access. Run manually:"
+    echo "        tmux -S $SOCKET_PATH server-access -a $OPENCLAW_USER"
+  fi
+else
+  echo "      Skipped — tmux server not running."
+fi
+
+# --------------------------------------------------------------------------
+# Step 10: Set socket file permissions (660 = rw-rw----)
 #   tmux resets the socket to 0600 (owner-only) each time the server starts.
 #   We chmod 660 immediately after starting so group members can connect.
 #   Combined with directory setgid + group ocgateway, any ocgateway member
@@ -151,7 +172,7 @@ fi
 #   a crash), run: chmod 660 /run/tmux-shared/opencode.sock
 #   The gateway process itself should do this on startup (Phase 2).
 # --------------------------------------------------------------------------
-echo "[9/9] Setting socket file permissions to 660..."
+echo "[10/10] Setting socket file permissions to 660..."
 if [[ -S "$SOCKET_PATH" ]]; then
   chmod 660 "$SOCKET_PATH"
   echo "      Socket permissions set."

@@ -19,7 +19,7 @@
 
 **Phase:** 1 — Foundation
 **Plan:** 3 of 3 complete (01-01, 01-02, 01-03 all done)
-**Status:** Phase 1 complete — tmux socket validated, daemon skeleton built, auth middleware implemented
+**Status:** Milestone complete
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]

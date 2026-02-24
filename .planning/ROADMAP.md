@@ -24,7 +24,7 @@
 | 1. Foundation | 3/3 | **Complete** | 2026-02-24 |
 | 2. Session REST API | 5/5 | **Complete** | 2026-02-24 |
 | 3. PTY Streaming | 3/3 | **Complete** | 2026-02-24 |
-| 4. Events & Notifications | 0/? | Not started | - |
+| 4. Events & Notifications | 0/3 | Planned | - |
 | 5. Flutter Mobile Client | 0/? | Not started | - |
 | 6. Integration & Hardening | 0/? | Not started | - |
 
@@ -94,7 +94,12 @@ Plans:
   2. When no WebSocket client is connected to a session, a `needs_input` or `completed` event triggers an FCM push notification to the registered Flutter device
   3. When a Flutter app reinstalls and sends a new FCM token, the old token is replaced; stale `UNREGISTERED` tokens are deleted on FCM error
   4. openclaw (running as its container user) can call `POST /sessions`, `GET /sessions`, `GET /sessions/{id}`, and `WS /sessions/{id}/stream` — and is rejected on send-input endpoints with HTTP 403
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — Event bus, session analyzer, WebSocket event endpoint (EVNT-01)
+- [ ] 04-02-PLAN.md — FCM push notifications, token management, config update (EVNT-02, EVNT-03)
+- [ ] 04-03-PLAN.md — Tests for events, notifications, and INFR-02 openclaw permission verification (EVNT-01, EVNT-02, EVNT-03, INFR-02)
 
 ### Phase 5: Flutter Mobile Client
 **Goal**: A Flutter mobile app provides full session lifecycle control with a live interactive terminal, push notifications that deep-link to the relevant session, automatic reconnection, and a multi-session view.

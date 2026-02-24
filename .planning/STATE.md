@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 02-01-PLAN.md (session domain package)
+**Session:** Completed 02-02-PLAN.md (session REST API & gateway lifecycle)
 
 ---
 
@@ -18,12 +18,12 @@
 ## Current Position
 
 **Phase:** 2 — Session REST API
-**Plan:** 1 of 2 complete (02-01 done)
-**Status:** In Progress
+**Plan:** 2 of 2 complete (02-01, 02-02 done)
+**Status:** Complete
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
-           ██████████  ████░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
+           ██████████  ██████████  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
 ```
 
 ---
@@ -33,7 +33,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase | Goal | Status |
 |-------|------|--------|
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
-| 2. Session REST API | Full session lifecycle CRUD with persistence | **In Progress** (1/2 plans) |
+| 2. Session REST API | Full session lifecycle CRUD with persistence | **Complete** (2026-02-24) |
 | 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | Not started |
 | 4. Events & Notifications | Structured events, FCM push, openclaw API access | Not started |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
@@ -46,13 +46,14 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 5 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03) |
-| Phases complete | 1 / 6 |
-| Plans complete | 3 / 3 (Phase 1) |
+| Requirements complete | 10 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05) |
+| Phases complete | 2 / 6 |
+| Plans complete | 3 / 3 (Phase 1), 2 / 2 (Phase 2) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
 | Phase 02-01 duration | 2 min (2 tasks, 6 files) |
+| Phase 02-02 duration | 10 min (2 tasks, 2 files) |
 
 ## Accumulated Context
 
@@ -77,6 +78,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Centralized Executor.run() for all tmux commands | Prevents forgetting -S socketPath; enforces exec.CommandContext for timeout | Implemented |
 | needsInputPatterns as extensible string slice | Patterns can be refined in Phase 4 with structured event parsing | Implemented |
 | Atomic AddIfUnderLimit in Registry | Write lock held across count check + insertion prevents concurrent create race | Implemented |
+| Rediscovered sessions lose display name | Name = ID on restart; metadata is lost — acceptable for v1 | Implemented |
+| writeJSON/writeError shared helpers | Consistent JSON error format `{"error": "message"}` across all endpoints | Implemented |
+| Probe endpoints preserved | Useful for testing and Phase 6 integration validation | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 
@@ -86,7 +90,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 
 ### Pitfalls to Watch
 
-1. ~~**tmux socket directory permissions**~~ — **Validated** (01-01). tmux 3.6a resets socket to 0600 on start; **gateway startup must run `chmod 660 /run/tmux-shared/opencode.sock`** after ensuring tmux server is up
+1. ~~**tmux socket directory permissions**~~ — **Validated** (01-01) and **Implemented** (02-02). Gateway startup calls `EnsureSocketPermissions()` (chmod 660) before serving
 2. **WebSocket concurrent write panics** — Single writer goroutine per connection from day 1; never retrofit
 3. **PTY window size** — Must send on connect AND on resize; `stty size` inside pane must match Flutter viewport
 4. **FCM token expiry** — Flutter must push token on refresh; gateway must delete `UNREGISTERED` tokens on FCM error

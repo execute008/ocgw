@@ -23,7 +23,7 @@
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | **Complete** | 2026-02-24 |
 | 2. Session REST API | 4/5 | **In Progress** (gap closure: handler tests remaining) | 2026-02-24 |
-| 3. PTY Streaming | 0/? | Not started | - |
+| 3. PTY Streaming | 0/3 | Planned | - |
 | 4. Events & Notifications | 0/? | Not started | - |
 | 5. Flutter Mobile Client | 0/? | Not started | - |
 | 6. Integration & Hardening | 0/? | Not started | - |
@@ -78,7 +78,12 @@ Plans:
   3. Sending a `{"type":"resize","cols":120,"rows":40}` frame updates the tmux pane dimensions; `stty size` inside the pane reflects the new dimensions
   4. Two concurrent WebSocket clients on the same session both receive the same PTY output without either connection panicking or deadlocking
   5. Disconnecting a slow client drops that client's subscription without affecting other connected clients or crashing the PTY reader goroutine
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — PTY streamer infrastructure: fan-out subscriber pattern + Executor extensions (TERM-01, TERM-02, TERM-03, SESS-03)
+- [ ] 03-02-PLAN.md — WebSocket stream handler + gateway route wiring (TERM-01, TERM-02, TERM-03, SESS-03)
+- [ ] 03-03-PLAN.md — PTY streaming tests: streamer fan-out, WebSocket handler, permission checks (TERM-01, TERM-02, TERM-03, SESS-03)
 
 ### Phase 4: Events & Notifications
 **Goal**: The gateway emits structured session events over WebSocket, pushes FCM notifications to the Flutter app when attention is needed, and openclaw can use the full REST+WebSocket API from its container context.

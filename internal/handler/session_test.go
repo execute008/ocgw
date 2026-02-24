@@ -78,12 +78,12 @@ func setupAuthRouter(h *SessionHandler, jwtSecret, openclawToken string) chi.Rou
 
 // newHandler creates a SessionHandler with the given mock and default detectStatus.
 func newHandler(mock *mockTmux, reg *session.Registry, maxSessions int) *SessionHandler {
-	return NewSessionHandler(reg, mock, maxSessions, mockDetectStatus(session.StatusRunning))
+	return NewSessionHandler(reg, mock, maxSessions, mockDetectStatus(session.StatusRunning), nil)
 }
 
 // newHandlerWithStatus creates a SessionHandler with a custom status detector.
 func newHandlerWithStatus(mock *mockTmux, reg *session.Registry, maxSessions int, status session.Status) *SessionHandler {
-	return NewSessionHandler(reg, mock, maxSessions, mockDetectStatus(status))
+	return NewSessionHandler(reg, mock, maxSessions, mockDetectStatus(status), nil)
 }
 
 const testJWTSecret = "test-jwt-secret-key-32bytes!!"

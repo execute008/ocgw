@@ -12,21 +12,28 @@ import (
 	"github.com/execute008/ocgw/internal/session"
 )
 
+// WorkdirChecker validates whether a workdir path is allowed.
+// Returns true if the path is permitted. Injected from main.go
+// as a closure over the config's AllowedWorkdirs.
+type WorkdirChecker func(path string) bool
+
 // SessionHandler handles HTTP requests for session CRUD operations.
 type SessionHandler struct {
 	registry     *session.Registry
 	executor     TmuxOperator
 	maxSessions  int
 	detectStatus StatusDetector
+	isWorkdirOk  WorkdirChecker
 }
 
 // NewSessionHandler creates a new SessionHandler.
-func NewSessionHandler(registry *session.Registry, executor TmuxOperator, maxSessions int, detectStatus StatusDetector) *SessionHandler {
+func NewSessionHandler(registry *session.Registry, executor TmuxOperator, maxSessions int, detectStatus StatusDetector, isWorkdirOk WorkdirChecker) *SessionHandler {
 	return &SessionHandler{
 		registry:     registry,
 		executor:     executor,
 		maxSessions:  maxSessions,
 		detectStatus: detectStatus,
+		isWorkdirOk:  isWorkdirOk,
 	}
 }
 
@@ -61,6 +68,12 @@ func (h *SessionHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	if req.Workdir == "" {
 		writeError(w, http.StatusBadRequest, "workdir is required")
+		return
+	}
+
+	// Check workdir against allowlist before stat (prevents path disclosure).
+	if h.isWorkdirOk != nil && !h.isWorkdirOk(req.Workdir) {
+		writeError(w, http.StatusForbidden, "workdir is not in allowed directories")
 		return
 	}
 

@@ -19,7 +19,7 @@
 
 **Phase:** 2 — Session REST API
 **Plan:** 2 of 2 complete (02-01, 02-02 done)
-**Status:** Complete
+**Status:** Milestone complete
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]

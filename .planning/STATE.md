@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 02-05-PLAN.md (handler testability interfaces & HTTP tests)
+**Session:** Completed 03-01-PLAN.md (PTY streaming infrastructure)
 
 ---
 
@@ -17,13 +17,13 @@
 
 ## Current Position
 
-**Phase:** 2 — Session REST API
-**Plan:** 5 of 5 complete (02-01, 02-02, 02-03, 02-04, 02-05 done)
-**Status:** Milestone complete
+**Phase:** 3 — PTY Streaming
+**Plan:** 1 of 3 complete (03-01 done)
+**Status:** In progress
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
-           ██████████  ██████████  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
+           ██████████  ██████████  ███░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
 ```
 
 ---
@@ -34,7 +34,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 |-------|------|--------|
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
 | 2. Session REST API | Full session lifecycle CRUD with persistence + tests | **Complete** (2026-02-24) |
-| 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | Not started |
+| 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | **In Progress** (1/3 plans) |
 | 4. Events & Notifications | Structured events, FCM push, openclaw API access | Not started |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
 | 6. Integration & Hardening | Race-clean, zombie-free, permission-verified, Tailscale-isolated | Not started |
@@ -46,9 +46,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 10 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05) |
+| Requirements complete | 13 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, TERM-01, TERM-02, TERM-03) |
 | Phases complete | 2 / 6 |
-| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2) |
+| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 1 / 3 (Phase 3) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
@@ -57,6 +57,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase 02-03 duration | 2 min (3 tasks, 3 files) |
 | Phase 02-04 duration | 2 min (2 tasks, 4 files) |
 | Phase 02-05 duration | 3 min (2 tasks, 4 files) |
+| Phase 03-01 duration | 2 min (2 tasks, 3 files) |
 
 ## Accumulated Context
 
@@ -88,6 +89,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | tmux integration tests skip gracefully | exec.LookPath check before tmux-dependent tests; pure logic tests always run | Implemented |
 | Consumer-side interfaces for handler testability | TmuxOperator and StatusDetector defined in handler package (Go idiom: define where consumed) | Implemented |
 | StatusDetector as function type | Single-method abstractions are idiomatic as func types in Go; closure-based DI in main.go | Implemented |
+| Non-blocking fan-out with closeSlow | Buffered channels + select/default prevents slow subscriber from blocking PTY reader (Pitfall 2) | Implemented |
+| 256-slot subscriber channel buffer | 256 × ~4KB = ~1MB max buffered per client; balances eviction frequency vs memory usage | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

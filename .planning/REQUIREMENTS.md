@@ -15,9 +15,9 @@
 
 ### Terminal I/O
 
-- [ ] **TERM-01**: Client receives raw PTY output as binary WebSocket frames
-- [ ] **TERM-02**: Client can send keystrokes to a session via WebSocket
-- [ ] **TERM-03**: Terminal window size (cols×rows) is propagated to tmux pane on connect and on resize
+- [x] **TERM-01**: Client receives raw PTY output as binary WebSocket frames
+- [x] **TERM-02**: Client can send keystrokes to a session via WebSocket
+- [x] **TERM-03**: Terminal window size (cols×rows) is propagated to tmux pane on connect and on resize
 
 ### Events & Push Notifications
 
@@ -83,9 +83,9 @@
 | SESS-03 | Phase 2 + Phase 3 | Complete |
 | SESS-04 | Phase 2 | Complete |
 | SESS-05 | Phase 2 | Complete |
-| TERM-01 | Phase 3 | Pending |
-| TERM-02 | Phase 3 | Pending |
-| TERM-03 | Phase 3 | Pending |
+| TERM-01 | Phase 3 | Complete |
+| TERM-02 | Phase 3 | Complete |
+| TERM-03 | Phase 3 | Complete |
 | EVNT-01 | Phase 4 | Pending |
 | EVNT-02 | Phase 4 | Pending |
 | EVNT-03 | Phase 4 | Pending |

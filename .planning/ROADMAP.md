@@ -111,7 +111,14 @@ Plans:
   3. A push notification arrives on the device when a session needs input; tapping the notification opens the app directly to that session's terminal view
   4. After a network interruption (airplane mode on/off), the app automatically reconnects to the active session and resumes output without user action
   5. The app displays two or more sessions simultaneously (tabs or split view) with independent terminal state per session
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Flutter project scaffold: pubspec.yaml, models, auth service, gateway REST client, settings screen (FLUT-01, FLUT-02, FLUT-03, FLUT-04, FLUT-05)
+- [ ] 05-02-PLAN.md — Session list: Riverpod AsyncNotifier, event-stream refresh, SessionListScreen, SessionCard (FLUT-01)
+- [ ] 05-03-PLAN.md — Interactive terminal: xterm.dart TerminalView, binary PTY decode, WebSocket service, connection banner (FLUT-02)
+- [ ] 05-04-PLAN.md — FCM deep-link notifications, exponential backoff reconnect, multi-session tabs, final main.dart wiring (FLUT-03, FLUT-04, FLUT-05)
+- [ ] 05-05-PLAN.md — Human verification: end-to-end functional test of all FLUT requirements on device (FLUT-01, FLUT-02, FLUT-03, FLUT-04, FLUT-05)
 
 ### Phase 6: Integration & Hardening
 **Goal**: Every cross-cutting concern is explicitly validated end-to-end; the system passes a concrete go/no-go checklist before being declared shippable.

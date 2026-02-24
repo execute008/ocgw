@@ -33,7 +33,7 @@
 
 ### Infrastructure & Cross-User Access
 
-- [ ] **INFR-01**: Shared tmux server socket at `/run/tmux-shared/opencode.sock` with group-based permissions allowing both exe008 and openclaw container user access
+- [x] **INFR-01**: Shared tmux server socket at `/run/tmux-shared/opencode.sock` with group-based permissions allowing both exe008 and openclaw container user access
 - [ ] **INFR-02**: openclaw can use the gateway REST/WebSocket API from its container user context to create, list, and read session output
 - [x] **INFR-03**: Gateway binds to Tailscale network interface only (not 0.0.0.0)
 
@@ -73,7 +73,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFR-01 | Phase 1 | Pending |
+| INFR-01 | Phase 1 | Complete |
 | INFR-03 | Phase 1 | Complete |
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |

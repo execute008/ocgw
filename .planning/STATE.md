@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 01-02-PLAN.md (daemon skeleton)
+**Session:** Completed 01-01-PLAN.md (tmux socket validation)
 
 ---
 
@@ -18,8 +18,8 @@
 ## Current Position
 
 **Phase:** 1 — Foundation
-**Plan:** 2 of 3 complete (01-02 done; 01-01 still pending)
-**Status:** Daemon skeleton (01-02) complete; auth middleware (01-03) previously completed; 01-01 (tmux socket) still needed
+**Plan:** 3 of 3 complete (01-01, 01-02, 01-03 all done)
+**Status:** Phase 1 complete — tmux socket validated, daemon skeleton built, auth middleware implemented
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
@@ -32,7 +32,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 
 | Phase | Goal | Status |
 |-------|------|--------|
-| 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | Not started |
+| 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
 | 2. Session REST API | Full session lifecycle CRUD with persistence | Not started |
 | 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | Not started |
 | 4. Events & Notifications | Structured events, FCM push, openclaw API access | Not started |
@@ -46,11 +46,12 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 4 (AUTH-01, AUTH-02, AUTH-03, INFR-03) |
-| Phases complete | 0 / 6 |
-| Plans complete | 2 / 3 (Phase 1) |
+| Requirements complete | 5 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03) |
+| Phases complete | 1 / 6 |
+| Plans complete | 3 / 3 (Phase 1) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
+| Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -58,7 +59,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Shared tmux socket via `/run/tmux-shared/opencode.sock` | Avoids cross-user PTY permission hell; group `ocgateway` owns the socket directory | Pending validation |
+| Shared tmux socket via `/run/tmux-shared/opencode.sock` | Avoids cross-user PTY permission hell; group `ocgateway` owns the socket directory | **Validated** — openclaw (uid=947) confirmed working |
+| tmux -S (not -L) for socket path | -L creates UID-scoped /tmp/tmux-<UID>/ dirs (mode 0700) blocking cross-user access | Implemented |
+| chmod 660 must run after tmux server start | tmux 3.6a resets socket to 0600 on every server start; socket-mode config option does not exist | Implemented — Phase 2 gateway must re-chmod on startup |
 | Go for gateway, single binary | Single binary, PTY libraries mature (creack/pty v1.1.24), great HTTP/WebSocket | Selected |
 | Hybrid output: binary PTY frames + text JSON events on one WebSocket | Raw for interactive terminal rendering; structured for status/notifications; single connection | Selected |
 | Two-principal auth only (human JWT + openclaw service token) | No user management complexity justified in v1 | Selected |
@@ -73,13 +76,13 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 
 ### Critical Prerequisites (Phase 1)
 
-- **openclaw container UID unknown** — must be resolved before Phase 1 implementation to configure group membership (`ocgateway`)
-- **Target Linux distro + tmux version** — confirm `/run` is tmpfs (systemd standard); confirm tmux ≥ 3.2 for `#{pane_tty}` query
+- ~~**openclaw container UID unknown**~~ — **Resolved**: uid=947(openclaw), gid=947(openclaw), member of ocgateway(1002)
+- ~~**Target Linux distro + tmux version**~~ — **Resolved**: tmux 3.6a, /run is tmpfs (systemd standard); `#{pane_tty}` query supported
 - **Flutter target platforms (iOS vs Android)** — APNs entitlements (iOS) vs notification channels (Android) affect Phase 5 FCM implementation
 
 ### Pitfalls to Watch
 
-1. **tmux socket directory permissions** — Test cross-user access *before* writing gateway code; silent failures possible
+1. ~~**tmux socket directory permissions**~~ — **Validated** (01-01). tmux 3.6a resets socket to 0600 on start; **gateway startup must run `chmod 660 /run/tmux-shared/opencode.sock`** after ensuring tmux server is up
 2. **WebSocket concurrent write panics** — Single writer goroutine per connection from day 1; never retrofit
 3. **PTY window size** — Must send on connect AND on resize; `stty size` inside pane must match Flutter viewport
 4. **FCM token expiry** — Flutter must push token on refresh; gateway must delete `UNREGISTERED` tokens on FCM error
@@ -87,8 +90,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 
 ### Todos
 
-- [ ] Resolve openclaw container UID before Phase 1 implementation begins
-- [ ] Confirm target Linux distribution and tmux version
+- [x] Resolve openclaw container UID — uid=947(openclaw), ocgateway(1002)
+- [x] Confirm target Linux distribution and tmux version — tmux 3.6a, /run tmpfs
 - [ ] Determine Flutter target platforms (iOS, Android, or both) before Phase 5 planning
 
 ### Blockers

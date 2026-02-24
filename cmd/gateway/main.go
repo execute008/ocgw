@@ -17,6 +17,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"tailscale.com/client/local"
 
+	"github.com/execute008/ocgw/internal/auth"
 	"github.com/execute008/ocgw/internal/config"
 )
 
@@ -49,9 +50,28 @@ func main() {
 	// Public health check — no authentication required.
 	r.Get("/healthz", healthzHandler)
 
-	// Protected route group — Phase 2+ routes are registered here.
+	// Protected route group — all routes here require a valid token.
+	// RequireAuth validates human JWT (HS256) or openclaw static token,
+	// attaching a typed Principal to the request context.
 	r.Group(func(r chi.Router) {
-		// Phase 2: auth middleware + session routes wired here.
+		r.Use(auth.RequireAuth(cfg.HumanJWTSecret, cfg.OpenclawToken))
+
+		// Probe endpoint: verifies auth enforcement and RequirePermission.
+		// Returns 200 for any authenticated principal.
+		r.Get("/probe", func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte("authenticated")) //nolint:errcheck
+		})
+
+		// Human-only probe: verifies that openclaw token returns 403.
+		// Guarded by PermSendInput which openclaw does not hold.
+		// Phase 2+ session routes will use the same pattern.
+		r.With(auth.RequirePermission(auth.PermSendInput)).Get("/probe/human-only", func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte("human authenticated")) //nolint:errcheck
+		})
+
+		// Phase 2: session REST routes registered here.
 	})
 
 	srv := &http.Server{

@@ -16,3 +16,26 @@ type TmuxOperator interface {
 // StatusDetector abstracts status detection for testability.
 // The production implementation calls session.DetectStatus.
 type StatusDetector func(ctx context.Context, sessionID string) session.Status
+
+// StreamOperator is the subset of session.Executor that StreamHandler needs
+// for forwarding input and resize commands to tmux sessions.
+type StreamOperator interface {
+	SendKeys(ctx context.Context, id string, keys string) error
+	ResizePane(ctx context.Context, id string, cols, rows int) error
+	GetPaneTTY(ctx context.Context, id string) (string, error)
+	HasSession(ctx context.Context, id string) bool
+}
+
+// PTYStreamerManager manages per-session PTY streamers. It abstracts streamer
+// lifecycle so the handler package doesn't import the pty package directly.
+type PTYStreamerManager interface {
+	GetOrStartStreamer(ctx context.Context, sessionID string, ptsPath string) (PTYSubscription, error)
+}
+
+// PTYSubscription represents a subscription to a streamer's PTY output.
+// Subscribe returns a channel of raw PTY bytes; closeSlow is called when
+// the subscriber cannot keep up.
+type PTYSubscription interface {
+	Subscribe(id string, closeSlow func()) <-chan []byte
+	Unsubscribe(id string)
+}

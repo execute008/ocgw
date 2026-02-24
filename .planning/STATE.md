@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 01-01-PLAN.md (tmux socket validation)
+**Session:** Completed 02-01-PLAN.md (session domain package)
 
 ---
 
@@ -17,13 +17,13 @@
 
 ## Current Position
 
-**Phase:** 1 — Foundation
-**Plan:** 3 of 3 complete (01-01, 01-02, 01-03 all done)
-**Status:** Milestone complete
+**Phase:** 2 — Session REST API
+**Plan:** 1 of 2 complete (02-01 done)
+**Status:** In Progress
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
-           ░░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
+           ██████████  ████░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░  ░░░░░░░░░
 ```
 
 ---
@@ -33,7 +33,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase | Goal | Status |
 |-------|------|--------|
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
-| 2. Session REST API | Full session lifecycle CRUD with persistence | Not started |
+| 2. Session REST API | Full session lifecycle CRUD with persistence | **In Progress** (1/2 plans) |
 | 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | Not started |
 | 4. Events & Notifications | Structured events, FCM push, openclaw API access | Not started |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
@@ -52,6 +52,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
+| Phase 02-01 duration | 2 min (2 tasks, 6 files) |
 
 ## Accumulated Context
 
@@ -73,6 +74,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | RequireAuth checks static token before JWT; parser created once in closure | Performance optimization for openclaw hot path; avoids per-request parser construction | Implemented |
 | Go 1.25.5 minimum (tailscale@v1.94.2 constraint) | tailscale.com@v1.94.2 requires go >= 1.25.5; chi's 1.22 minimum was not the binding constraint | Implemented |
 | local.Client{}.Status(ctx) for Tailscale IP discovery | Zero-value Client is valid; no additional setup required per pkg.go.dev docs | Implemented |
+| Centralized Executor.run() for all tmux commands | Prevents forgetting -S socketPath; enforces exec.CommandContext for timeout | Implemented |
+| needsInputPatterns as extensible string slice | Patterns can be refined in Phase 4 with structured event parsing | Implemented |
+| Atomic AddIfUnderLimit in Registry | Write lock held across count check + insertion prevents concurrent create race | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

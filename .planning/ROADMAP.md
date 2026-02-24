@@ -21,8 +21,8 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Planned | - |
-| 2. Session REST API | 0/2 | Planned | - |
+| 1. Foundation | 3/3 | **Complete** | 2026-02-24 |
+| 2. Session REST API | 1/2 | **In Progress** | - |
 | 3. PTY Streaming | 0/? | Not started | - |
 | 4. Events & Notifications | 0/? | Not started | - |
 | 5. Flutter Mobile Client | 0/? | Not started | - |

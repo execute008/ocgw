@@ -7,11 +7,11 @@
 
 ### Session Lifecycle
 
-- [ ] **SESS-01**: User can create a new named opencode session with a specified working directory
-- [ ] **SESS-02**: User can list all sessions with their current status (running / idle / needs_input / exited)
+- [x] **SESS-01**: User can create a new named opencode session with a specified working directory
+- [x] **SESS-02**: User can list all sessions with their current status (running / idle / needs_input / exited)
 - [ ] **SESS-03**: User can attach to an existing session and receive live PTY output
 - [ ] **SESS-04**: User can stop (kill) a running session
-- [ ] **SESS-05**: Sessions continue running in tmux when no client is connected
+- [x] **SESS-05**: Sessions continue running in tmux when no client is connected
 
 ### Terminal I/O
 
@@ -78,11 +78,11 @@
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
-| SESS-01 | Phase 2 | Pending |
-| SESS-02 | Phase 2 | Pending |
+| SESS-01 | Phase 2 | Complete |
+| SESS-02 | Phase 2 | Complete |
 | SESS-03 | Phase 2 + Phase 3 | Pending |
 | SESS-04 | Phase 2 | Pending |
-| SESS-05 | Phase 2 | Pending |
+| SESS-05 | Phase 2 | Complete |
 | TERM-01 | Phase 3 | Pending |
 | TERM-02 | Phase 3 | Pending |
 | TERM-03 | Phase 3 | Pending |

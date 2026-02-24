@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 04-01-PLAN.md (Event domain infrastructure)
+**Session:** Completed 04-02-PLAN.md (FCM push notifications)
 
 ---
 
@@ -18,12 +18,12 @@
 ## Current Position
 
 **Phase:** 4 — Events & Notifications
-**Plan:** 1 of 3 complete (04-01 done)
+**Plan:** 2 of 3 complete (04-01, 04-02 done)
 **Status:** In Progress
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
-           ██████████  ██████████  ██████████  ███░░░░░░  ░░░░░░░░░  ░░░░░░░░░
+           ██████████  ██████████  ██████████  ██████░░░  ░░░░░░░░░  ░░░░░░░░░
 ```
 
 ---
@@ -35,7 +35,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
 | 2. Session REST API | Full session lifecycle CRUD with persistence + tests | **Complete** (2026-02-24) |
 | 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | **Complete** (2026-02-24) |
-| 4. Events & Notifications | Structured events, FCM push, openclaw API access | **In Progress** (1/3 plans) |
+| 4. Events & Notifications | Structured events, FCM push, openclaw API access | **In Progress** (2/3 plans) |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
 | 6. Integration & Hardening | Race-clean, zombie-free, permission-verified, Tailscale-isolated | Not started |
 
@@ -46,9 +46,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 13 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, TERM-01, TERM-02, TERM-03) |
+| Requirements complete | 16 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, TERM-01, TERM-02, TERM-03, EVNT-01, EVNT-02, EVNT-03) |
 | Phases complete | 3 / 6 |
-| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 3 / 3 (Phase 3), 1 / 3 (Phase 4) |
+| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 3 / 3 (Phase 3), 2 / 3 (Phase 4) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
@@ -61,6 +61,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase 03-02 duration | 2 min (2 tasks, 3 files) |
 | Phase 03-03 duration | 5 min (2 tasks, 4 files) |
 | Phase 04-01 duration | 2 min (2 tasks, 6 files) |
+| Phase 04-02 duration | 3 min (2 tasks, 7 files) |
 
 ## Accumulated Context
 
@@ -102,6 +103,10 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | SessionLister uses List() not All() | Registry exposes List(); plan said All() which doesn't exist | Implemented |
 | Event bus channel capacity 64 | Events smaller/less frequent than PTY frames; 64 sufficient vs PTY's 256 | Implemented |
 | Analyzer skips first-seen sessions | No event on initial discovery, only on actual status transitions | Implemented |
+| No-op Notifier when FCMCredentialFile empty | Gateway runs without Firebase credentials for development | Implemented |
+| HasConnectedClients via PTY SubscriberCount | If PTY streamer has subscribers, WS client is watching — skip FCM | Implemented |
+| FCM fire-and-forget sends | Errors logged, never propagated to event pipeline per PITFALLS.md | Implemented |
+| PermCreateSession guards /device-tokens | Any session-creating principal can register for push notifications | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

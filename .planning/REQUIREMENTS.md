@@ -22,8 +22,8 @@
 ### Events & Push Notifications
 
 - [x] **EVNT-01**: Gateway emits structured JSON events over WebSocket for: session_created, session_needs_input, session_completed, session_exited
-- [ ] **EVNT-02**: Gateway sends FCM push notification to Flutter app when session transitions to needs_input or completed/exited
-- [ ] **EVNT-03**: Gateway stores Flutter app FCM device token; handles token refresh and UNREGISTERED errors
+- [x] **EVNT-02**: Gateway sends FCM push notification to Flutter app when session transitions to needs_input or completed/exited
+- [x] **EVNT-03**: Gateway stores Flutter app FCM device token; handles token refresh and UNREGISTERED errors
 
 ### Authentication
 
@@ -87,8 +87,8 @@
 | TERM-02 | Phase 3 | Complete |
 | TERM-03 | Phase 3 | Complete |
 | EVNT-01 | Phase 4 | Complete |
-| EVNT-02 | Phase 4 | Pending |
-| EVNT-03 | Phase 4 | Pending |
+| EVNT-02 | Phase 4 | Complete |
+| EVNT-03 | Phase 4 | Complete |
 | INFR-02 | Phase 4 | Pending |
 | FLUT-01 | Phase 5 | Pending |
 | FLUT-02 | Phase 5 | Pending |

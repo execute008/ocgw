@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 02-02-PLAN.md (session REST API & gateway lifecycle)
+**Session:** Completed 02-04-PLAN.md (auth & config unit tests)
 
 ---
 
@@ -18,8 +18,8 @@
 ## Current Position
 
 **Phase:** 2 — Session REST API
-**Plan:** 2 of 2 complete (02-01, 02-02 done)
-**Status:** Milestone complete
+**Plan:** 4 of 5 complete (02-01, 02-02, 02-03, 02-04 done)
+**Status:** In Progress (gap closure: handler tests remaining)
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
@@ -33,7 +33,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase | Goal | Status |
 |-------|------|--------|
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
-| 2. Session REST API | Full session lifecycle CRUD with persistence | **Complete** (2026-02-24) |
+| 2. Session REST API | Full session lifecycle CRUD with persistence + tests | **In Progress** (4/5 plans) |
 | 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | Not started |
 | 4. Events & Notifications | Structured events, FCM push, openclaw API access | Not started |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
@@ -48,12 +48,14 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Requirements total | 22 |
 | Requirements complete | 10 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05) |
 | Phases complete | 2 / 6 |
-| Plans complete | 3 / 3 (Phase 1), 2 / 2 (Phase 2) |
+| Plans complete | 3 / 3 (Phase 1), 4 / 5 (Phase 2) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
 | Phase 02-01 duration | 2 min (2 tasks, 6 files) |
 | Phase 02-02 duration | 10 min (2 tasks, 2 files) |
+| Phase 02-03 duration | 2 min (3 tasks, 3 files) |
+| Phase 02-04 duration | 2 min (2 tasks, 4 files) |
 
 ## Accumulated Context
 
@@ -81,6 +83,8 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Rediscovered sessions lose display name | Name = ID on restart; metadata is lost — acceptable for v1 | Implemented |
 | writeJSON/writeError shared helpers | Consistent JSON error format `{"error": "message"}` across all endpoints | Implemented |
 | Probe endpoints preserved | Useful for testing and Phase 6 integration validation | Implemented |
+| Stdlib testing only (no testify) | testify not in go.mod, unnecessary for straightforward assertions | Implemented |
+| tmux integration tests skip gracefully | exec.LookPath check before tmux-dependent tests; pure logic tests always run | Implemented |
 
 ### Critical Prerequisites (Phase 1)
 

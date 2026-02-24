@@ -22,7 +22,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | **Complete** | 2026-02-24 |
-| 2. Session REST API | 2/5 | **In Progress** (gap closure: tests) | 2026-02-24 |
+| 2. Session REST API | 4/5 | **In Progress** (gap closure: handler tests remaining) | 2026-02-24 |
 | 3. PTY Streaming | 0/? | Not started | - |
 | 4. Events & Notifications | 0/? | Not started | - |
 | 5. Flutter Mobile Client | 0/? | Not started | - |

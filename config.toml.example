@@ -1,5 +1,5 @@
-# opencode-gateway example configuration
-# Copy to /etc/opencode-gateway/config.toml and fill in values
+# ocgw example configuration
+# Copy to /etc/ocgw/config.toml and fill in values
 
 # Port to listen on (bound to Tailscale interface only)
 listen_port = 8080
@@ -27,4 +27,4 @@ tmux_access_users = ["openclaw"]
 
 # FCM push notification credentials (optional — omit to disable push notifications)
 # Download from: Firebase Console → Project Settings → Service accounts → Generate new private key
-# fcm_credential_file = "/etc/opencode-gateway/firebase-service-account.json"
+# fcm_credential_file = "/etc/ocgw/firebase-service-account.json"

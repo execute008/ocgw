@@ -173,7 +173,7 @@ fi
 echo "[8/10] Installing systemd service..."
 cat > "$SERVICE_FILE" <<UNIT
 [Unit]
-Description=ocgw — session management daemon
+Description=ocgw — opencode session management gateway
 After=network-online.target tailscaled.service
 Wants=network-online.target
 Requires=tailscaled.service
@@ -230,7 +230,7 @@ TS_IP=$(sudo -u "$OWNER_USER" tailscale ip -4 2>/dev/null || echo "unknown")
 
 echo "  Service status:  $(systemctl is-active $SERVICE_NAME)"
 echo "  Gateway binary:  $INSTALL_DIR/gateway"
-echo "  ocgwctl binary:   $INSTALL_DIR/ocgwctl"
+  echo "  ocgwctl binary:  $INSTALL_DIR/ocgwctl"
 echo "  Config file:     $CONFIG_FILE"
 echo "  JWT token:       $CONFIG_DIR/human.jwt"
 echo "  tmux socket:     $SOCKET_PATH"

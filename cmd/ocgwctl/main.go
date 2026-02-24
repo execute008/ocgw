@@ -49,16 +49,16 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Fprintln(os.Stderr, `ocgwctl — opencode gateway CLI client
+	fmt.Fprintln(os.Stderr, `ocgwctl — ocgw CLI client
 
 Usage:
   ocgwctl                           Interactive mode (discover → pick → attach)
   ocgwctl discover                  List online gateways on the Tailscale network
   ocgwctl sessions [--gateway IP]   List sessions on a gateway
   ocgwctl new --name NAME [--workdir PATH] [--gateway IP]
-                                   Create a new session
+                                    Create a new session
   ocgwctl attach SESSION_ID [--gateway IP]
-                                   Attach to a session (raw terminal mode)
+                                    Attach to a session (raw terminal mode)
   ocgwctl help                      Show this help message
 
 Configuration:

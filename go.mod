@@ -1,4 +1,4 @@
-module github.com/anomalyco/opencode-gateway
+module github.com/execute008/ocgw
 
 go 1.25.5
 

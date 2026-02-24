@@ -14,3 +14,7 @@ human_jwt_secret = "CHANGE_ME_REPLACE_WITH_32_BYTE_RANDOM_HEX_STRING"
 # openclaw service token — long static bearer token, randomly generated
 # Generate: openssl rand -hex 32
 openclaw_token = "CHANGE_ME_REPLACE_WITH_OPENCLAW_STATIC_TOKEN"
+
+# Maximum number of concurrent opencode sessions.
+# POST /sessions returns HTTP 409 when this limit is reached.
+max_sessions = 10

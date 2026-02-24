@@ -13,6 +13,7 @@ type Config struct {
 	SocketPath     string `toml:"tmux_socket_path"`
 	HumanJWTSecret string `toml:"human_jwt_secret"`
 	OpenclawToken  string `toml:"openclaw_token"`
+	MaxSessions    int    `toml:"max_sessions"`
 }
 
 // LoadFile reads and parses the TOML config file at path.
@@ -38,6 +39,9 @@ func LoadFile(path string) (*Config, error) {
 	}
 	if cfg.ListenPort == 0 {
 		cfg.ListenPort = 8080
+	}
+	if cfg.MaxSessions == 0 {
+		cfg.MaxSessions = 10
 	}
 	return &cfg, nil
 }

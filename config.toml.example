@@ -19,6 +19,12 @@ openclaw_token = "CHANGE_ME_REPLACE_WITH_OPENCLAW_STATIC_TOKEN"
 # POST /sessions returns HTTP 409 when this limit is reached.
 max_sessions = 10
 
+# Users to grant tmux server-access on startup (tmux 3.6a access list).
+# tmux only allows the server owner and root by default. Any other user
+# that needs to `tmux attach` via the shared socket must be listed here.
+# The gateway calls `server-access -a <user>` for each entry at startup.
+tmux_access_users = ["openclaw"]
+
 # FCM push notification credentials (optional — omit to disable push notifications)
 # Download from: Firebase Console → Project Settings → Service accounts → Generate new private key
 # fcm_credential_file = "/etc/opencode-gateway/firebase-service-account.json"

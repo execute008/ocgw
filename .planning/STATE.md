@@ -1,7 +1,7 @@
 # Project State: ocgw
 
 **Last updated:** 2026-02-24
-**Session:** Completed 04-02-PLAN.md (FCM push notifications)
+**Session:** Completed 04-03-PLAN.md (Phase 4 test coverage + INFR-02 verification)
 
 ---
 
@@ -18,12 +18,12 @@
 ## Current Position
 
 **Phase:** 4 — Events & Notifications
-**Plan:** 2 of 3 complete (04-01, 04-02 done)
-**Status:** In Progress
+**Plan:** 3 of 3 complete (04-01, 04-02, 04-03 done)
+**Status:** Complete
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
-           ██████████  ██████████  ██████████  ██████░░░  ░░░░░░░░░  ░░░░░░░░░
+           ██████████  ██████████  ██████████  ██████████  ░░░░░░░░░  ░░░░░░░░░
 ```
 
 ---
@@ -35,7 +35,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | 1. Foundation | tmux socket validated, daemon skeleton, auth middleware | **Complete** (2026-02-24) |
 | 2. Session REST API | Full session lifecycle CRUD with persistence + tests | **Complete** (2026-02-24) |
 | 3. PTY Streaming | Binary WebSocket PTY stream, input, resize | **Complete** (2026-02-24) |
-| 4. Events & Notifications | Structured events, FCM push, openclaw API access | **In Progress** (2/3 plans) |
+| 4. Events & Notifications | Structured events, FCM push, openclaw API access | **Complete** (2026-02-24) |
 | 5. Flutter Mobile Client | Session list, terminal view, notifications, reconnect, multi-session | Not started |
 | 6. Integration & Hardening | Race-clean, zombie-free, permission-verified, Tailscale-isolated | Not started |
 
@@ -46,9 +46,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Metric | Value |
 |--------|-------|
 | Requirements total | 22 |
-| Requirements complete | 16 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, TERM-01, TERM-02, TERM-03, EVNT-01, EVNT-02, EVNT-03) |
-| Phases complete | 3 / 6 |
-| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 3 / 3 (Phase 3), 2 / 3 (Phase 4) |
+| Requirements complete | 17 (AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-02, INFR-03, SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, TERM-01, TERM-02, TERM-03, EVNT-01, EVNT-02, EVNT-03) |
+| Phases complete | 4 / 6 |
+| Plans complete | 3 / 3 (Phase 1), 5 / 5 (Phase 2), 3 / 3 (Phase 3), 3 / 3 (Phase 4) |
 | Phase 01-03 duration | 15 min (2 tasks, 5 files) |
 | Phase 01-02 duration | 4 min (2 tasks, 5 files) |
 | Phase 01-foundation P01 | 35min | 2 tasks | 1 files |
@@ -62,6 +62,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | Phase 03-03 duration | 5 min (2 tasks, 4 files) |
 | Phase 04-01 duration | 2 min (2 tasks, 6 files) |
 | Phase 04-02 duration | 3 min (2 tasks, 7 files) |
+| Phase 04-03 duration | 5 min (2 tasks, 6 files) |
 
 ## Accumulated Context
 
@@ -107,6 +108,9 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 | HasConnectedClients via PTY SubscriberCount | If PTY streamer has subscribers, WS client is watching — skip FCM | Implemented |
 | FCM fire-and-forget sends | Errors logged, never propagated to event pipeline per PITFALLS.md | Implemented |
 | PermCreateSession guards /device-tokens | Any session-creating principal can register for push notifications | Implemented |
+| Pre-subscribe to bus before analyzer transitions | Avoids test timing race between event publish and subscriber registration | Implemented |
+| Test isUnregistered via string-matching only | No Firebase credentials needed for FCM error classification tests | Implemented |
+| INFR-02 verified via dedicated test cases | openclaw access tested for all endpoint types: REST, WS stream, WS events, input rejection | Validated |
 
 ### Critical Prerequisites (Phase 1)
 
@@ -140,7 +144,7 @@ Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]
 
 1. Read this STATE.md for current position
 2. Read ROADMAP.md for phase structure and success criteria
-3. Run `/gsd-plan-phase <N>` to plan the current phase
+3. Phase 4 complete — run `/gsd-plan-phase 5` to plan Flutter Mobile Client
 
 ### Files to Know
 

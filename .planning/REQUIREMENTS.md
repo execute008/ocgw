@@ -34,7 +34,7 @@
 ### Infrastructure & Cross-User Access
 
 - [x] **INFR-01**: Shared tmux server socket at `/run/tmux-shared/opencode.sock` with group-based permissions allowing both exe008 and openclaw container user access
-- [ ] **INFR-02**: openclaw can use the gateway REST/WebSocket API from its container user context to create, list, and read session output
+- [x] **INFR-02**: openclaw can use the gateway REST/WebSocket API from its container user context to create, list, and read session output
 - [x] **INFR-03**: Gateway binds to Tailscale network interface only (not 0.0.0.0)
 
 ### Flutter Mobile App
@@ -89,7 +89,7 @@
 | EVNT-01 | Phase 4 | Complete |
 | EVNT-02 | Phase 4 | Complete |
 | EVNT-03 | Phase 4 | Complete |
-| INFR-02 | Phase 4 | Pending |
+| INFR-02 | Phase 4 | Complete |
 | FLUT-01 | Phase 5 | Pending |
 | FLUT-02 | Phase 5 | Pending |
 | FLUT-03 | Phase 5 | Pending |

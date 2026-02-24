@@ -11,7 +11,7 @@
 - [ ] **Phase 1: Foundation** — Shared tmux socket validated, daemon skeleton running, Tailscale binding, auth middleware with Principal type
 - [ ] **Phase 2: Session REST API** — Full session lifecycle over REST (create, list, get, stop) with auth enforcement
 - [x] **Phase 3: PTY Streaming** — Raw PTY output over WebSocket, keystroke input, terminal resize propagation
-- [ ] **Phase 4: Events & Notifications** — Structured JSON events, FCM push to Flutter, openclaw API access
+- [x] **Phase 4: Events & Notifications** — Structured JSON events, FCM push to Flutter, openclaw API access (completed 2026-02-24)
 - [ ] **Phase 5: Flutter Mobile Client** — Session list, interactive terminal, FCM notifications, reconnect, multi-session view
 - [ ] **Phase 6: Integration & Hardening** — End-to-end validation, race detection, zombie test, permission scoping, go/no-go gate
 
@@ -24,7 +24,7 @@
 | 1. Foundation | 3/3 | **Complete** | 2026-02-24 |
 | 2. Session REST API | 5/5 | **Complete** | 2026-02-24 |
 | 3. PTY Streaming | 3/3 | **Complete** | 2026-02-24 |
-| 4. Events & Notifications | 0/3 | Planned | - |
+| 4. Events & Notifications | 0/3 | Complete    | 2026-02-24 |
 | 5. Flutter Mobile Client | 0/? | Not started | - |
 | 6. Integration & Hardening | 0/? | Not started | - |
 

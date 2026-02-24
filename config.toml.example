@@ -18,3 +18,7 @@ openclaw_token = "CHANGE_ME_REPLACE_WITH_OPENCLAW_STATIC_TOKEN"
 # Maximum number of concurrent opencode sessions.
 # POST /sessions returns HTTP 409 when this limit is reached.
 max_sessions = 10
+
+# FCM push notification credentials (optional — omit to disable push notifications)
+# Download from: Firebase Console → Project Settings → Service accounts → Generate new private key
+# fcm_credential_file = "/etc/opencode-gateway/firebase-service-account.json"

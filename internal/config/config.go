@@ -9,11 +9,12 @@ import (
 // Config holds all runtime configuration loaded from the TOML config file.
 // All security-sensitive fields are required — no silent defaults for secrets.
 type Config struct {
-	ListenPort     int    `toml:"listen_port"`
-	SocketPath     string `toml:"tmux_socket_path"`
-	HumanJWTSecret string `toml:"human_jwt_secret"`
-	OpenclawToken  string `toml:"openclaw_token"`
-	MaxSessions    int    `toml:"max_sessions"`
+	ListenPort        int    `toml:"listen_port"`
+	SocketPath        string `toml:"tmux_socket_path"`
+	HumanJWTSecret    string `toml:"human_jwt_secret"`
+	OpenclawToken     string `toml:"openclaw_token"`
+	MaxSessions       int    `toml:"max_sessions"`
+	FCMCredentialFile string `toml:"fcm_credential_file"`
 }
 
 // LoadFile reads and parses the TOML config file at path.

@@ -19,7 +19,7 @@
 
 **Phase:** 3 — PTY Streaming
 **Plan:** 3 of 3 complete (03-01, 03-02, 03-03 done)
-**Status:** Complete
+**Status:** Milestone complete
 
 ```
 Progress: [ Phase 1 ][ Phase 2 ][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ]

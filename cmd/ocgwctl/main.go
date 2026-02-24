@@ -137,7 +137,7 @@ func cmdNew(ctx context.Context, args []string) {
 
 	workdir := parseFlag(args, "--workdir")
 	if workdir == "" {
-		workdir = "."
+		workdir = defaultWorkdir()
 	}
 
 	gatewayFlag := parseFlag(args, "--gateway")

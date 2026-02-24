@@ -9,6 +9,11 @@ import (
 	"strings"
 )
 
+// stdinReader is a single shared buffered reader for interactive input.
+// Using multiple bufio.NewReader(os.Stdin) causes data loss when one
+// reader buffers ahead of another.
+var stdinReader = bufio.NewReader(os.Stdin)
+
 // runInteractive launches the interactive picker flow:
 // discover gateways → pick gateway → list sessions → pick or create → attach.
 // All prompts and menus print to stderr to keep stdout clean for terminal output.
@@ -65,11 +70,18 @@ func runInteractive(ctx context.Context, cfg *Config) error {
 
 	if idx < len(sessions) {
 		// User picked an existing session.
-		sessionID = sessions[idx].ID
+		picked := sessions[idx]
+		if picked.Status == "exited" {
+			fmt.Fprintf(os.Stderr, "Session %s has exited. Cleaning up...\n", picked.ID)
+			_ = client.DeleteSession(ctx, picked.ID)
+			fmt.Fprintln(os.Stderr, "Create a new session instead.")
+			return runInteractive(ctx, cfg) // restart the flow
+		}
+		sessionID = picked.ID
 	} else {
 		// User picked "Create new session".
 		name := promptString("Session name", fmt.Sprintf("session-%d", len(sessions)+1))
-		workdir := promptString("Working directory", ".")
+		workdir := promptString("Working directory", defaultWorkdir())
 
 		s, err := client.CreateSession(ctx, name, workdir)
 		if err != nil {
@@ -87,8 +99,6 @@ func runInteractive(ctx context.Context, cfg *Config) error {
 // pickFromList displays a numbered menu on stderr and reads the user's choice.
 // Returns the 0-indexed selection. Re-prompts on invalid input (max 3 retries).
 func pickFromList(prompt string, items []string) (int, error) {
-	reader := bufio.NewReader(os.Stdin)
-
 	fmt.Fprintln(os.Stderr, prompt)
 	for i, item := range items {
 		fmt.Fprintf(os.Stderr, "  [%d] %s\n", i+1, item)
@@ -96,7 +106,7 @@ func pickFromList(prompt string, items []string) (int, error) {
 
 	for retries := 0; retries < 3; retries++ {
 		fmt.Fprint(os.Stderr, "> ")
-		line, err := reader.ReadString('\n')
+		line, err := stdinReader.ReadString('\n')
 		if err != nil {
 			return 0, fmt.Errorf("reading input: %w", err)
 		}
@@ -115,15 +125,13 @@ func pickFromList(prompt string, items []string) (int, error) {
 // promptString displays a prompt on stderr with an optional default value,
 // reads a line from stdin, and returns the trimmed input (or default if empty).
 func promptString(label, defaultVal string) string {
-	reader := bufio.NewReader(os.Stdin)
-
 	if defaultVal != "" {
 		fmt.Fprintf(os.Stderr, "%s [%s]: ", label, defaultVal)
 	} else {
 		fmt.Fprintf(os.Stderr, "%s: ", label)
 	}
 
-	line, err := reader.ReadString('\n')
+	line, err := stdinReader.ReadString('\n')
 	if err != nil {
 		return defaultVal
 	}

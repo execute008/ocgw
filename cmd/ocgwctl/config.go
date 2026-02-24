@@ -49,23 +49,69 @@ func LoadConfig() (*Config, error) {
 	return &cfg, nil
 }
 
+// gatewayConfigPath is the well-known location of the gateway's config file.
+const gatewayConfigPath = "/etc/ocgw/config.toml"
+
+// gatewayJWTPath is the well-known location where the gateway saves its
+// auto-generated human JWT token.
+const gatewayJWTPath = "/etc/ocgw/human.jwt"
+
+// tryReadGatewayJWT attempts to read the JWT token from the gateway's
+// well-known file. Returns the token string or empty if unavailable.
+func tryReadGatewayJWT() string {
+	data, err := os.ReadFile(gatewayJWTPath)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(data))
+}
+
+// gatewayConfig is a minimal struct to read just the fields we need from
+// the gateway's config without importing the full config package.
+type gatewayConfig struct {
+	AllowedWorkdirs []string `toml:"allowed_workdirs"`
+}
+
+// defaultWorkdir returns the first allowed_workdirs entry from the gateway's
+// config, or falls back to cwd / home. Used as the default when creating
+// new sessions interactively.
+func defaultWorkdir() string {
+	var gc gatewayConfig
+	if _, err := toml.DecodeFile(gatewayConfigPath, &gc); err == nil && len(gc.AllowedWorkdirs) > 0 {
+		return gc.AllowedWorkdirs[0]
+	}
+	if wd, err := os.Getwd(); err == nil {
+		return wd
+	}
+	home, _ := os.UserHomeDir()
+	return home
+}
+
 // runFirstRunWizard prompts the user to create a config file on first run.
-// All prompts go to stderr so stdout stays clean for piping.
+// If running on the same machine as the gateway, it auto-detects the JWT
+// from /etc/ocgw/human.jwt. All prompts go to stderr.
 func runFirstRunWizard(path string) (*Config, error) {
 	reader := bufio.NewReader(os.Stdin)
 
 	fmt.Fprintln(os.Stderr, "Welcome to ocgwctl! Let's set up your configuration.")
 	fmt.Fprintln(os.Stderr)
 
-	// JWT token (required)
-	fmt.Fprint(os.Stderr, "Human JWT token (required): ")
-	token, err := reader.ReadString('\n')
-	if err != nil {
-		return nil, fmt.Errorf("reading JWT token: %w", err)
-	}
-	token = strings.TrimSpace(token)
-	if token == "" {
-		return nil, fmt.Errorf("JWT token is required")
+	// Try to auto-detect JWT from gateway's file.
+	token := tryReadGatewayJWT()
+	if token != "" {
+		fmt.Fprintf(os.Stderr, "Found JWT token at %s\n", gatewayJWTPath)
+	} else {
+		// Prompt for JWT token (required).
+		fmt.Fprint(os.Stderr, "Human JWT token (required): ")
+		var err error
+		token, err = reader.ReadString('\n')
+		if err != nil {
+			return nil, fmt.Errorf("reading JWT token: %w", err)
+		}
+		token = strings.TrimSpace(token)
+		if token == "" {
+			return nil, fmt.Errorf("JWT token is required")
+		}
 	}
 
 	// Gateway port (default 8080)
